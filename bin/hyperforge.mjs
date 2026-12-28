@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import path from 'node:path';
+import { runGitCinema } from '../src/engines/git-cinema.mjs';
+import { runAgentTheatre } from '../src/engines/agent-theatre.mjs';
+import { runVox3D } from '../src/engines/vox3d.mjs';
+import { runRepoToSkill } from '../src/engines/repo-to-skill.mjs';
+import { renderPreviewVideo } from '../src/render/ffmpeg-preview.mjs';
+
+const HELP = `
+HyperForge 3D v1.0.0 — Zero-API-Cost 3D Cinema, Agent Theatre & Skill Compiler
+
+Usage:
+  hyperforge <command> [options]
+
+Commands:
+  git-cinema     Compile a local repo or GitHub repo into a 3D Sci-Fi City fly-through
+  agent-theatre  Turn AI agent JSONL execution logs into a 3D War-Room animation
+  vox3d          Compile a declarative 3D storyboard JSON into a deterministic 3D scene
+  repo-to-skill  Compile any local or GitHub repo into a verified SKILL.md + audit score
+  render-mp4     Render a deterministic MP4 showcase reel via FFmpeg from a compiled scene
+
+Common Options:
+  --input <path>     Local path, file, or directory
+  --repo <owner/re>  GitHub repository (uses authenticated gh CLI)
+  --out <dir>        Output directory (default: ./dist/<command>)
+  --theme <name>     Visual theme: cyberpunk | studio | noir | matrix | sunset
+  --duration <sec>   Animation duration in seconds (default: 12)
+  --mp4              Also render an MP4 preview video using local FFmpeg
+  --help             Show this help message
+`;
+
+async function main() {
+  const [, , command, ...rest] = process.argv;
+
+  if (!command || command === '--help' || command === '-h') {
+    console.log(HELP.trim());
+    process.exit(0);
+  }
+
+  const { values } = parseArgs({
+    args: rest,
+    options: {
+      input: { type: 'string' },
+      repo: { type: 'string' },
+      snapshot: { type: 'string' },
+      out: { type: 'string' },
+      theme: { type: 'string', default: 'cyberpunk' },
+      duration: { type: 'string', default: '12' },
+      mp4: { type: 'boolean', default: false },
+      help: { type: 'boolean', short: 'h', default: false }
+    },
+    allowPositionals: true
+  });
+
+  if (values.help) {
+    console.log(HELP.trim());
+    process.exit(0);
+  }
+
+  const outDir = path.resolve(values.out || path.join('dist', command));
+  const durationSec = Math.max(4, Math.min(120, Number(values.duration) || 12));
+
+  let result;
+  switch (command) {
+    case 'git-cinema':
+      result = await runGitCinema({
+        input: values.input,
+        repo: values.repo,
+        snapshot: values.snapshot,
+        outDir,
+        theme: values.theme,
+        durationSec
+      });
+      break;
+    case 'agent-theatre':
+      result = await runAgentTheatre({
+        input: values.input,
+        outDir,
+        theme: values.theme,
+        durationSec
+      });
+      break;
+    case 'vox3d':
+      result = await runVox3D({
+        input: values.input,
+        outDir,
+        theme: values.theme,
+        durationSec
+      });
+      break;
+    case 'repo-to-skill':
+      result = await runRepoToSkill({
+        input: values.input,
+        repo: values.repo,
+        snapshot: values.snapshot,
+        outDir
+      });
+      break;
+    case 'render-mp4':
+      if (!values.input) {
+        throw new Error('render-mp4 requires --input <path-to-scene.json>');
+      }
+      result = await renderPreviewVideo({
+        sceneJsonPath: path.resolve(values.input),
+        outDir,
+        durationSec
+      });
+      break;
+    default:
+      console.error(`Unknown command: ${command}\n`);
+      console.log(HELP.trim());
+      process.exit(1);
+  }
+
+  if (values.mp4 && result?.sceneJsonPath) {
+    const videoRes = await renderPreviewVideo({
+      sceneJsonPath: result.sceneJsonPath,
+      outDir,
+      durationSec
+    });
+    result.video = videoRes;
+  }
+
+  console.log(JSON.stringify(result, null, 2));
+}
+
+main().catch((err) => {
+  console.error(`[hyperforge] Error: ${err.message}`);
+  process.exit(1);
+});

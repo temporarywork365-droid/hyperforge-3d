@@ -1,0 +1,375 @@
+{
+  "fullName": "temporarywork365-droid/veylopic-studio",
+  "name": "veylopic-studio",
+  "description": "Self-hosted AI agent builder with visual workflows, local or cloud model connections, and a live run monitor. Bring your own provider.",
+  "language": "TypeScript",
+  "stars": 0,
+  "topics": [
+    "agent-builder",
+    "ai-agents",
+    "bring-your-own-key",
+    "ollama",
+    "pwa",
+    "react",
+    "self-hosted",
+    "typescript",
+    "workflow-automation"
+  ],
+  "defaultBranch": "main",
+  "url": "https://github.com/temporarywork365-droid/veylopic-studio",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "size": 73
+    },
+    {
+      "path": ".env.example",
+      "size": 1280
+    },
+    {
+      "path": ".gitattributes",
+      "size": 44
+    },
+    {
+      "path": ".github/workflows/check.yml",
+      "size": 420
+    },
+    {
+      "path": ".gitignore",
+      "size": 106
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "size": 330
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "size": 452
+    },
+    {
+      "path": "Dockerfile",
+      "size": 645
+    },
+    {
+      "path": "LICENSE",
+      "size": 1134
+    },
+    {
+      "path": "README.md",
+      "size": 9394
+    },
+    {
+      "path": "SECURITY.md",
+      "size": 1175
+    },
+    {
+      "path": "Start Studio.cmd",
+      "size": 766
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 206370
+    },
+    {
+      "path": "docker-compose.yml",
+      "size": 499
+    },
+    {
+      "path": "docs/.nojekyll",
+      "size": 256
+    },
+    {
+      "path": "docs/desktop.png",
+      "size": 281357
+    },
+    {
+      "path": "docs/home.png",
+      "size": 148623
+    },
+    {
+      "path": "docs/icon.svg",
+      "size": 456
+    },
+    {
+      "path": "docs/index.html",
+      "size": 11770
+    },
+    {
+      "path": "docs/mobile.png",
+      "size": 103081
+    },
+    {
+      "path": "index.html",
+      "size": 1398
+    },
+    {
+      "path": "metadata.json",
+      "size": 286
+    },
+    {
+      "path": "package-lock.json",
+      "size": 299302
+    },
+    {
+      "path": "package.json",
+      "size": 1580
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "size": 10499
+    },
+    {
+      "path": "public/icon.svg",
+      "size": 456
+    },
+    {
+      "path": "public/pwa-192x192.png",
+      "size": 15224
+    },
+    {
+      "path": "public/pwa-512x512.png",
+      "size": 92560
+    },
+    {
+      "path": "public/pwa-maskable-512x512.png",
+      "size": 64969
+    },
+    {
+      "path": "scripts/browser.mjs",
+      "size": 12949
+    },
+    {
+      "path": "scripts/release.test.mjs",
+      "size": 8493
+    },
+    {
+      "path": "scripts/setup.mjs",
+      "size": 479
+    },
+    {
+      "path": "scripts/smoke.mjs",
+      "size": 7318
+    },
+    {
+      "path": "scripts/source.mjs",
+      "size": 3546
+    },
+    {
+      "path": "server.ts",
+      "size": 74818
+    },
+    {
+      "path": "server/engine.ts",
+      "size": 16082
+    },
+    {
+      "path": "server/knowledge.ts",
+      "size": 3705
+    },
+    {
+      "path": "server/mcp.ts",
+      "size": 2352
+    },
+    {
+      "path": "server/openapi.ts",
+      "size": 2917
+    },
+    {
+      "path": "server/plugins.test.ts",
+      "size": 2225
+    },
+    {
+      "path": "server/plugins.ts",
+      "size": 21786
+    },
+    {
+      "path": "server/providers.test.ts",
+      "size": 4339
+    },
+    {
+      "path": "server/providers.ts",
+      "size": 22640
+    },
+    {
+      "path": "server/security.test.ts",
+      "size": 1906
+    },
+    {
+      "path": "server/security.ts",
+      "size": 7858
+    },
+    {
+      "path": "server/store.ts",
+      "size": 10925
+    },
+    {
+      "path": "server/tools.test.ts",
+      "size": 1593
+    },
+    {
+      "path": "server/tools.ts",
+      "size": 18655
+    },
+    {
+      "path": "server/workflow.test.ts",
+      "size": 3701
+    },
+    {
+      "path": "server/workflow.ts",
+      "size": 5547
+    },
+    {
+      "path": "src/App.tsx",
+      "size": 46604
+    },
+    {
+      "path": "src/components/BrandLogo.tsx",
+      "size": 778
+    },
+    {
+      "path": "src/components/PWAInstallButton.tsx",
+      "size": 2137
+    },
+    {
+      "path": "src/components/ProviderIcons.tsx",
+      "size": 3765
+    },
+    {
+      "path": "src/components/ui/Primitives.tsx",
+      "size": 13960
+    },
+    {
+      "path": "src/components/ui/StudioHero.tsx",
+      "size": 8202
+    },
+    {
+      "path": "src/hooks/usePWA.ts",
+      "size": 2778
+    },
+    {
+      "path": "src/index.css",
+      "size": 11099
+    },
+    {
+      "path": "src/lib/api.ts",
+      "size": 5091
+    },
+    {
+      "path": "src/main.tsx",
+      "size": 159
+    },
+    {
+      "path": "src/shared/brand.ts",
+      "size": 607
+    },
+    {
+      "path": "src/shared/monitor.test.ts",
+      "size": 1250
+    },
+    {
+      "path": "src/shared/monitor.ts",
+      "size": 1456
+    },
+    {
+      "path": "src/shared/plugins.ts",
+      "size": 5986
+    },
+    {
+      "path": "src/shared/templates.ts",
+      "size": 13662
+    },
+    {
+      "path": "src/shared/types.ts",
+      "size": 19455
+    },
+    {
+      "path": "src/shared/validation.test.ts",
+      "size": 1741
+    },
+    {
+      "path": "src/views/AgentBuilderView.tsx",
+      "size": 51254
+    },
+    {
+      "path": "src/views/AgentsView.tsx",
+      "size": 25820
+    },
+    {
+      "path": "src/views/DiagnosticsView.tsx",
+      "size": 11119
+    },
+    {
+      "path": "src/views/HistoryView.tsx",
+      "size": 15627
+    },
+    {
+      "path": "src/views/KnowledgeView.tsx",
+      "size": 16495
+    },
+    {
+      "path": "src/views/LandingPage.tsx",
+      "size": 43712
+    },
+    {
+      "path": "src/views/OpenRouterView.tsx",
+      "size": 22217
+    },
+    {
+      "path": "src/views/OverviewView.tsx",
+      "size": 15209
+    },
+    {
+      "path": "src/views/PlaygroundView.tsx",
+      "size": 27111
+    },
+    {
+      "path": "src/views/PluginsView.tsx",
+      "size": 41977
+    },
+    {
+      "path": "src/views/ProvidersView.tsx",
+      "size": 18489
+    },
+    {
+      "path": "src/views/SettingsView.tsx",
+      "size": 12126
+    },
+    {
+      "path": "src/views/ToolsView.tsx",
+      "size": 26306
+    },
+    {
+      "path": "src/views/WorkflowsView.tsx",
+      "size": 22460
+    },
+    {
+      "path": "tsconfig.json",
+      "size": 587
+    },
+    {
+      "path": "vite.config.ts",
+      "size": 2687
+    }
+  ],
+  "readme": "# Veylopic Studio\nSelf-hosted AI agent builder with visual workflows.",
+  "commits": [
+    {
+      "sha": "8478e46",
+      "message": "feat: add 4 AI Command Center agent templates (Daily Radar, Podcast Wisdom, LinkedIn/X Ghostwriter, Video Factory)",
+      "date": "2026-12-23T05:03:40Z",
+      "author": "temporarywork365-droid"
+    },
+    {
+      "sha": "0035d7e",
+      "message": "Publish the GitHub Pages download and self-hosting guide",
+      "date": "2026-12-20T03:45:24Z",
+      "author": "temporarywork365-droid"
+    },
+    {
+      "sha": "d0c1038",
+      "message": "Release Veylopic Studio 0.3.0 for self-hosted AI agents and workflows",
+      "date": "2026-12-20T03:39:13Z",
+      "author": "temporarywork365-droid"
+    }
+  ]
+}

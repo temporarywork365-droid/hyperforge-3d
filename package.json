@@ -1,0 +1,30 @@
+{
+  "name": "hyperforge-3d",
+  "version": "1.0.0",
+  "description": "Universal 3D Cinema, AI Agent Theatre, Deterministic 3D Storyboard Compiler & Verified Repo-to-Skill Engine (Zero-API-Cost CLI + Agent Skill)",
+  "type": "module",
+  "bin": {
+    "hyperforge": "./bin/hyperforge.mjs"
+  },
+  "scripts": {
+    "test": "node test/run-tests.mjs",
+    "demo:cinema": "node bin/hyperforge.mjs git-cinema --input . --out dist/demo-cinema",
+    "demo:theatre": "node bin/hyperforge.mjs agent-theatre --input examples/sample-agent-trace.jsonl --out dist/demo-theatre",
+    "demo:vox3d": "node bin/hyperforge.mjs vox3d --input examples/cyberpunk-city.storyboard.json --out dist/demo-vox3d",
+    "demo:skill": "node bin/hyperforge.mjs repo-to-skill --input . --out dist/demo-skill"
+  },
+  "keywords": [
+    "3d-animation",
+    "ai-agent-skill",
+    "threejs",
+    "git-visualization",
+    "agent-theatre",
+    "cli",
+    "zero-api-cost",
+    "skill-compiler"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
