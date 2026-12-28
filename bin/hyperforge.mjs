@@ -36,7 +36,8 @@ Common Options:
   --res <WxH>        Render resolution (e.g. 1920x1080, 1280x720, 1080x1920 for 9:16 Reels)
   --fps <n>          Blender render frame rate (default: 24)
   --frames <n>       Total frames to render in Blender (default: 72)
-  --samples <n>      Blender EEVEE samples (default: 16)
+  --samples <n>      Blender Cycles/EEVEE samples (default: 24)
+  --engine <mode>    Render engine: auto (Cycles OptiX RTX if available) | cycles | eevee
   --mp4              Also render an FFmpeg telemetry preview video
   --help             Show this help message
 `;
@@ -63,7 +64,8 @@ async function main() {
       res: { type: 'string', default: '1280x720' },
       fps: { type: 'string', default: '24' },
       frames: { type: 'string', default: '144' },
-      samples: { type: 'string', default: '20' },
+      samples: { type: 'string', default: '24' },
+      engine: { type: 'string', default: 'auto' },
       category: { type: 'string', default: 'vehicles' },
       file: { type: 'string' },
       mp4: { type: 'boolean', default: false },
@@ -130,8 +132,9 @@ async function main() {
         outDir,
         resolution: values.res,
         fps: Number(values.fps) || 24,
-        frames: Number(values.frames) || 72,
-        samples: Number(values.samples) || 16,
+        frames: Number(values.frames) || 144,
+        samples: Number(values.samples) || 24,
+        engine: values.engine || 'auto',
         stillOnly: Boolean(values['still-only'])
       });
       break;
@@ -157,8 +160,9 @@ async function main() {
       outDir,
       resolution: values.res,
       fps: Number(values.fps) || 24,
-      frames: Number(values.frames) || 72,
-      samples: Number(values.samples) || 16,
+      frames: Number(values.frames) || 144,
+      samples: Number(values.samples) || 24,
+      engine: values.engine || 'auto',
       stillOnly: Boolean(values['still-only'])
     });
   }

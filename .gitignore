@@ -3,5 +3,6 @@ dist/
 .env
 *.mp4
 *.webm
+*.db
 .DS_Store
 Thumbs.db

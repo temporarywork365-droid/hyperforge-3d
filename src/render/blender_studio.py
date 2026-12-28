@@ -1,18 +1,17 @@
 """
-HyperForge 3D v4.0 — APEX MULTI-SHOT HOLLYWOOD DIRECTOR ENGINE (Blender 5.3)
-Eliminates ALL dark/static ("kaali-kaali / un-animated") flaws with:
-  1. Physical Multi-Scattering Sky (`ShaderNodeTexSky` MULTIPLE_SCATTERING) + EEVEE Fast GI Global Illumination
-     (Vibrant Golden-Hour Sci-Fi Metropolis / Crisp Studio Daylight / Electric Twilight — ZERO pitch-black void!)
-  2. Real Bundled 3D `.glb` Assets:
-     - 8 Multi-Story Architectural 3D Skyscrapers & Commercial Buildings (`skyscraper-a..e.glb`, `building-a..f.glb`)
-     - 59-Material Articulated Skeletal-Animated Humanoid Robot Mech (`mech-brainstem.glb`) + Running Fox (`fox-animated.glb`)
-     - 8 Sculpted 3D Futuristic & Sports Cars (`car-future.glb`, `car-police.glb`, `car-sports.glb`, `car-suv.glb`) with SPINNING 4 WHEELS!
-     - 6 Banking 3D Sci-Fi Spacecraft (`speeder-a.glb`, `craft-racer.glb`, `craft-cargo.glb`) with glowing plasma thrusters!
-  3. 4 Multi-Camera Hollywood Director Cuts bound to Timeline Markers + Real 3D Shutter Motion Blur:
-     - Shot 1 (0–25%): Low Boulevard Tracking Shot (spinning wheels, speeding cars, rising 3D skyscrapers)
-     - Shot 2 (25–50%): Shallow-DOF Hero Orbit around the Animated 59-Material Humanoid Robot Mech in the Command Plaza
-     - Shot 3 (50–75%): High-Speed Aerial Banking Chase Cam behind a 3D Sci-Fi Speeder weaving through the skyline
-     - Shot 4 (75–100%): Grand Golden-Hour Crane Reveal + Extruded Brushed-Gold & Cyan 3D Monument Title
+HyperForge 3D v5.0 — TITAN CYCLES RTX CINEMA ENGINE (Blender 5.3)
+True Physically-Based Path-Traced 3D Film Engine (NVIDIA OptiX GPU + EEVEE fallback):
+  1. True Architectural Curtain-Wall Glass & Brushed-Titanium Skyscrapers (crisp steel mullions,
+     mirror glass reflections, subtle warm tungsten interior glow, illuminated ground lobbies,
+     rooftop mechanical penthouses, aviation beacons & vertical neon blade signs — ZERO blocky Voronoi!)
+  2. Infinite Neo-Metropolis Horizon: 240-degree distant skyline ring + towering 140m Orbital Spire +
+     twin-pylon suspension arch bridge + rippling reflective Ocean Bay + streaked golden sunset clouds
+  3. Living Boulevard Streetscape: rain-puddle reflective asphalt, granite curbs, crosswalk stripes,
+     20 curved architectural streetlamps with real warm point lights, illuminated boulevard planters/trees
+  4. Smooth-Shaded Clearcoat 3D Vehicles (with blazing LED headlights, red tail-light bars, road spotlights
+     & spinning 4 wheels) + Banking Sci-Fi Spacecraft (with engine point lights illuminating passing towers!)
+  5. Multi-Tiered Tech Dais + 59-Material Articulated Skeletal Robot Mech (`mech-brainstem.glb`)
+  6. 4 Multi-Camera Hollywood Cuts (Timeline Markers) + Real 3D Motion Blur + AgX Film Color + OptiX AI Denoiser
 """
 import json
 import math
@@ -38,7 +37,8 @@ RES_STR = get_arg("--res", "1280x720")
 FPS = int(get_arg("--fps", "24"))
 FRAMES_OVERRIDE = int(get_arg("--frames", "0"))
 STILL_ONLY = "--still-only" in argv
-SAMPLES = int(get_arg("--samples", "24"))
+SAMPLES = int(get_arg("--samples", "28"))
+ENGINE_PREF = get_arg("--engine", "auto").lower()  # auto | cycles | eevee
 
 if not SCENE_JSON or not OUT_DIR:
     raise RuntimeError("Usage: blender -b -P blender_studio.py -- --scene <scene.json> --out <dir>")
@@ -52,69 +52,69 @@ with open(SCENE_JSON, "r", encoding="utf-8") as f:
     DATA = json.load(f)
 
 WIDTH, HEIGHT = [int(x) for x in RES_STR.lower().split("x")]
-RNG = random.Random(77)
+RNG = random.Random(2026)
 
-# Rich, vibrant, well-lit studio atmospheres (ZERO pitch-black "kaali-kaali" void!)
+# Calibrated cinematic physical lighting palettes
 ATMOS_PRESETS = {
     "cyberpunk": {
-        "sun_elev": math.radians(14.0),
-        "sun_rot": math.radians(142),
-        "sky_strength": 0.14,
-        "sun_energy": 3.2,
-        "sun_color": (1.0, 0.72, 0.42),
-        "fill_color": (0.18, 0.48, 1.0),
-        "rim_color": (1.0, 0.16, 0.52),
+        "sun_elev": math.radians(9.5),
+        "sun_rot": math.radians(132),
+        "sky_strength": 0.16,
+        "sun_energy": 3.8,
+        "sun_color": (1.0, 0.72, 0.44),
         "accent_hex": "#00e5ff",
-        "accent2_hex": "#ff2a85",
-        "gold_hex": "#ffb703",
+        "accent2_hex": "#ff2a7a",
+        "gold_hex": "#f5b041",
+        "cloud_tint": (1.0, 0.52, 0.28),
+        "lamp_color": (1.0, 0.72, 0.38),
     },
     "sunset": {
-        "sun_elev": math.radians(8.5),
-        "sun_rot": math.radians(135),
-        "sky_strength": 0.15,
-        "sun_energy": 3.6,
-        "sun_color": (1.0, 0.52, 0.20),
-        "fill_color": (0.38, 0.28, 0.92),
-        "rim_color": (1.0, 0.22, 0.45),
+        "sun_elev": math.radians(6.5),
+        "sun_rot": math.radians(128),
+        "sky_strength": 0.17,
+        "sun_energy": 4.2,
+        "sun_color": (1.0, 0.54, 0.22),
         "accent_hex": "#ff9e00",
-        "accent2_hex": "#ff006e",
+        "accent2_hex": "#ff1e6e",
         "gold_hex": "#ffd166",
+        "cloud_tint": (1.0, 0.36, 0.22),
+        "lamp_color": (1.0, 0.65, 0.3),
     },
     "studio": {
-        "sun_elev": math.radians(28.0),
-        "sun_rot": math.radians(130),
-        "sky_strength": 0.16,
-        "sun_energy": 3.4,
-        "sun_color": (1.0, 0.96, 0.9),
-        "fill_color": (0.42, 0.68, 1.0),
-        "rim_color": (0.2, 0.85, 1.0),
+        "sun_elev": math.radians(24.0),
+        "sun_rot": math.radians(136),
+        "sky_strength": 0.18,
+        "sun_energy": 3.6,
+        "sun_color": (1.0, 0.96, 0.92),
         "accent_hex": "#38bdf8",
-        "accent2_hex": "#34d399",
-        "gold_hex": "#facc15",
+        "accent2_hex": "#10b981",
+        "gold_hex": "#eab308",
+        "cloud_tint": (0.95, 0.96, 1.0),
+        "lamp_color": (1.0, 0.92, 0.8),
     },
     "matrix": {
-        "sun_elev": math.radians(12.0),
-        "sun_rot": math.radians(140),
-        "sky_strength": 0.12,
-        "sun_energy": 2.8,
-        "sun_color": (0.55, 1.0, 0.72),
-        "fill_color": (0.12, 0.85, 0.45),
-        "rim_color": (0.0, 1.0, 0.5),
+        "sun_elev": math.radians(10.0),
+        "sun_rot": math.radians(135),
+        "sky_strength": 0.14,
+        "sun_energy": 3.2,
+        "sun_color": (0.65, 1.0, 0.78),
         "accent_hex": "#00ff66",
         "accent2_hex": "#38bdf8",
-        "gold_hex": "#a7f3d0",
+        "gold_hex": "#34d399",
+        "cloud_tint": (0.25, 0.9, 0.55),
+        "lamp_color": (0.4, 1.0, 0.65),
     },
     "noir": {
-        "sun_elev": math.radians(14.0),
-        "sun_rot": math.radians(145),
-        "sky_strength": 0.11,
-        "sun_energy": 3.0,
-        "sun_color": (1.0, 0.85, 0.68),
-        "fill_color": (0.45, 0.52, 0.68),
-        "rim_color": (1.0, 0.65, 0.2),
+        "sun_elev": math.radians(11.0),
+        "sun_rot": math.radians(142),
+        "sky_strength": 0.13,
+        "sun_energy": 3.4,
+        "sun_color": (1.0, 0.86, 0.68),
         "accent_hex": "#f59e0b",
-        "accent2_hex": "#e2e8f0",
+        "accent2_hex": "#94a3b8",
         "gold_hex": "#fbbf24",
+        "cloud_tint": (0.85, 0.72, 0.58),
+        "lamp_color": (1.0, 0.76, 0.42),
     },
 }
 
@@ -129,28 +129,66 @@ def hex_to_rgb(hex_str):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
-# --- Blender 5.3 EEVEE Next: Raytracing + Fast Global Illumination + Real 3D Motion Blur ---
-scene.render.engine = "BLENDER_EEVEE"
-if hasattr(scene, "eevee"):
-    ev = scene.eevee
-    if hasattr(ev, "taa_render_samples"):
-        ev.taa_render_samples = max(20, SAMPLES)
-    if hasattr(ev, "use_raytracing"):
-        ev.use_raytracing = True
-    if hasattr(ev, "use_fast_gi"):
-        ev.use_fast_gi = True
-    if hasattr(ev, "direct_light_intensity"):
-        ev.direct_light_intensity = 1.0
-    if hasattr(ev, "indirect_light_intensity"):
-        ev.indirect_light_intensity = 1.15
-    if hasattr(ev, "use_shadows"):
-        ev.use_shadows = True
-    if hasattr(ev, "use_bokeh_jittered"):
-        ev.use_bokeh_jittered = True
+# --- Auto-Detect NVIDIA RTX OptiX GPU for True Cycles Path-Tracing ---
+def configure_render_engine():
+    use_cycles = False
+    if ENGINE_PREF in ("auto", "cycles"):
+        try:
+            prefs = bpy.context.preferences.addons["cycles"].preferences
+            prefs.compute_device_type = "OPTIX"
+            prefs.refresh_devices()
+            optix_devs = [d for d in prefs.devices if d.type == "OPTIX"]
+            if optix_devs:
+                for d in prefs.devices:
+                    d.use = (d.type == "OPTIX")
+                use_cycles = True
+            elif ENGINE_PREF == "cycles":
+                prefs.compute_device_type = "CUDA"
+                prefs.refresh_devices()
+                for d in prefs.devices:
+                    d.use = (d.type == "CUDA")
+                use_cycles = True
+        except Exception:
+            use_cycles = False
 
-# Crisp 80-degree Cinema Action Shutter Motion Blur (dynamic wheels/cars without smearing hero subjects!)
+    if use_cycles:
+        scene.render.engine = "CYCLES"
+        scene.cycles.device = "GPU"
+        scene.cycles.samples = max(16, SAMPLES)
+        scene.cycles.use_adaptive_sampling = True
+        scene.cycles.adaptive_threshold = 0.035
+        scene.cycles.use_denoising = True
+        try:
+            scene.cycles.denoiser = "OPTIX"
+        except Exception:
+            pass
+        scene.cycles.max_bounces = 6
+        scene.cycles.diffuse_bounces = 3
+        scene.cycles.glossy_bounces = 4
+        scene.cycles.transmission_bounces = 4
+        scene.cycles.volume_bounces = 1
+        scene.cycles.transparent_max_bounces = 6
+        scene.cycles.sample_clamp_indirect = 8.0
+        return "CYCLES_OPTIX_RTX"
+    else:
+        scene.render.engine = "BLENDER_EEVEE"
+        if hasattr(scene, "eevee"):
+            ev = scene.eevee
+            if hasattr(ev, "taa_render_samples"):
+                ev.taa_render_samples = max(24, SAMPLES)
+            if hasattr(ev, "use_raytracing"):
+                ev.use_raytracing = True
+            if hasattr(ev, "use_fast_gi"):
+                ev.use_fast_gi = True
+            if hasattr(ev, "use_shadows"):
+                ev.use_shadows = True
+        return "BLENDER_EEVEE"
+
+ACTIVE_ENGINE_LABEL = configure_render_engine()
+
+# Crisp cinema shutter motion blur
 scene.render.use_motion_blur = True
-scene.render.motion_blur_shutter = 0.20
+scene.render.motion_blur_shutter = 0.22
 
 scene.render.resolution_x = WIDTH
 scene.render.resolution_y = HEIGHT
@@ -158,16 +196,16 @@ scene.render.resolution_percentage = 100
 scene.render.fps = FPS
 scene.render.image_settings.file_format = "PNG"
 
-# AgX Cinematic Color Transform (calibrated exposure for physical Nishita sky!)
+# AgX Feature-Film Color Management
 scene.view_settings.view_transform = "AgX"
 try:
     scene.view_settings.look = "AgX - Punchy"
 except Exception:
     pass
-scene.view_settings.exposure = -0.25
+scene.view_settings.exposure = -0.15
 
-# --- Physical Multi-Scattering Atmosphere Sky (`ShaderNodeTexSky`) ---
-world = bpy.data.worlds.new("ApexPhysicalSky")
+# --- Physical Multi-Scattering Sky + Streaked Sunset Cloud Wisps ---
+world = bpy.data.worlds.new("TitanSkyWorld")
 scene.world = world
 world.use_nodes = True
 wnodes = world.node_tree.nodes
@@ -186,34 +224,56 @@ except Exception:
 w_sky.sun_disc = False
 w_sky.sun_elevation = PAL["sun_elev"]
 w_sky.sun_rotation = PAL["sun_rot"]
-w_sky.air_density = 1.35
+w_sky.air_density = 1.4
 if hasattr(w_sky, "dust_density"):
-    w_sky.dust_density = 1.65
+    w_sky.dust_density = 1.8
 if hasattr(w_sky, "ozone_density"):
-    w_sky.ozone_density = 1.8
+    w_sky.ozone_density = 2.0
 
-wlinks.new(w_sky.outputs["Color"], w_bg.inputs["Color"])
+# High-altitude sunlit wispy cloud streaks blended into upper sky!
+w_coord = wnodes.new("ShaderNodeTexCoord")
+w_map = wnodes.new("ShaderNodeMapping")
+w_map.inputs["Scale"].default_value = (1.6, 4.5, 16.0)
+w_noise = wnodes.new("ShaderNodeTexNoise")
+w_noise.inputs["Scale"].default_value = 3.2
+w_noise.inputs["Detail"].default_value = 8.0
+w_noise.inputs["Roughness"].default_value = 0.58
+
+w_ramp = wnodes.new("ShaderNodeValToRGB")
+w_ramp.color_ramp.elements[0].position = 0.52
+w_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+w_ramp.color_ramp.elements[1].position = 0.78
+w_ramp.color_ramp.elements[1].color = (0.42, 0.42, 0.42, 1.0)
+
+w_mix = wnodes.new("ShaderNodeMix")
+w_mix.data_type = "RGBA"
+w_mix.blend_type = "ADD"
+w_mix.inputs["B"].default_value = (*[c * 9.0 for c in PAL["cloud_tint"]], 1.0)
+
+wlinks.new(w_coord.outputs["Generated"], w_map.inputs["Vector"])
+wlinks.new(w_map.outputs["Vector"], w_noise.inputs["Vector"])
+wlinks.new(w_noise.outputs["Fac"], w_ramp.inputs["Fac"])
+wlinks.new(w_ramp.outputs["Color"], w_mix.inputs["Factor"])
+wlinks.new(w_sky.outputs["Color"], w_mix.inputs["A"])
+wlinks.new(w_mix.outputs["Result"], w_bg.inputs["Color"])
 wlinks.new(w_bg.outputs["Background"], w_out.inputs["Surface"])
 
-# --- Blender 5.3 Compositor (`compositing_node_group` + Fog Glow Bloom) ---
+# --- Blender 5.3 Compositor: Subtle Cinema Fog Glow Bloom ---
 try:
     scene.use_nodes = True
-    comp_tree = bpy.data.node_groups.new("ApexCompositor", "CompositorNodeTree")
+    comp_tree = bpy.data.node_groups.new("TitanCompositor", "CompositorNodeTree")
     scene.compositing_node_group = comp_tree
     cnodes = comp_tree.nodes
     clinks = comp_tree.links
     cnodes.clear()
-
     c_rl = cnodes.new("CompositorNodeRLayers")
     c_glare = cnodes.new("CompositorNodeGlare")
     if hasattr(c_glare, "glare_type"):
         c_glare.glare_type = "FOG_GLOW"
     if "Threshold" in c_glare.inputs:
-        c_glare.inputs["Threshold"].default_value = 3.5
+        c_glare.inputs["Threshold"].default_value = 2.6
     elif hasattr(c_glare, "threshold"):
-        c_glare.threshold = 3.5
-
-    # Output group socket in Blender 5.x CompositorNodeTree
+        c_glare.threshold = 2.6
     if hasattr(comp_tree, "interface"):
         comp_tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
         c_out = cnodes.new("NodeGroupOutput")
@@ -222,21 +282,31 @@ try:
 except Exception:
     pass
 
-col_world = bpy.data.collections.new("01_Environment")
-col_plaza = bpy.data.collections.new("02_Hero_Plaza_and_Mech")
-col_city = bpy.data.collections.new("03_Real_3D_Skyscrapers")
-col_vehicles = bpy.data.collections.new("04_Vehicles_and_Spacecraft")
-col_fx = bpy.data.collections.new("05_Conduits_and_Title")
-for c in (col_world, col_plaza, col_city, col_vehicles, col_fx):
+# Collections
+col_world = bpy.data.collections.new("01_World_and_Ocean")
+col_street = bpy.data.collections.new("02_Boulevard_and_Streetlamps")
+col_plaza = bpy.data.collections.new("03_Hero_Dais_and_Mech")
+col_city = bpy.data.collections.new("04_CurtainWall_Skyscrapers")
+col_horizon = bpy.data.collections.new("05_Infinite_Skyline_and_Bridge")
+col_vehicles = bpy.data.collections.new("06_Smooth_Vehicles_and_Spacecraft")
+col_fx = bpy.data.collections.new("07_Cinema_Monument_and_FX")
+for c in (col_world, col_street, col_plaza, col_city, col_horizon, col_vehicles, col_fx):
     scene.collection.children.link(c)
 
-def move_to_collection(obj, target_col):
+def move_to_col(obj, target_col):
     for c in list(obj.users_collection):
         c.objects.unlink(obj)
     target_col.objects.link(obj)
 
-# --- Studio PBR Materials ---
-def make_pbr_mat(name, base_rgb, metallic=0.8, roughness=0.2, coat=0.0, emission_rgb=None, emission_str=0.0):
+def apply_smooth(obj):
+    if obj.type == "MESH" and obj.data:
+        for p in obj.data.polygons:
+            p.use_smooth = True
+
+# ==============================================================================
+# STUDIO ARCHVIZ & AUTOMOTIVE PBR MATERIALS (CYCLES RTX OPTIMIZED)
+# ==============================================================================
+def make_pbr(name, base_rgb, metallic=0.8, roughness=0.2, coat=0.0, emission_rgb=None, emission_str=0.0):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
@@ -245,15 +315,19 @@ def make_pbr_mat(name, base_rgb, metallic=0.8, roughness=0.2, coat=0.0, emission
     bsdf.inputs["Roughness"].default_value = roughness
     if coat > 0 and "Coat Weight" in bsdf.inputs:
         bsdf.inputs["Coat Weight"].default_value = coat
-        bsdf.inputs["Coat Roughness"].default_value = 0.04
+        bsdf.inputs["Coat Roughness"].default_value = 0.03
     if emission_rgb and "Emission Color" in bsdf.inputs:
         bsdf.inputs["Emission Color"].default_value = (*emission_rgb, 1.0)
         bsdf.inputs["Emission Strength"].default_value = emission_str
     return mat
 
-def make_architectural_facade_mat(name, stone_rgb, accent_hex):
-    """Rich daytime/golden-hour architectural glass + titanium/travertine facade with illuminated interior bays."""
-    acc = hex_to_rgb(accent_hex)
+def make_curtain_wall_glass_mat(name, mullion_rgb, glass_rgb, glow_rgb, glow_strength=1.35):
+    """
+    True ArchViz Curtain-Wall Skyscraper Shader (NO blocky Voronoi patches!):
+    - Razor-sharp horizontal floor slabs + vertical steel mullions (Brick Texture)
+    - Mirror-reflective dark architectural glass panes (`Roughness = 0.04`, `Coat = 1.0`)
+    - Subtle warm tungsten & cool office interior illumination varying organically per pane
+    """
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
@@ -264,115 +338,216 @@ def make_architectural_facade_mat(name, stone_rgb, accent_hex):
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
 
     coord = nodes.new("ShaderNodeTexCoord")
-    wave = nodes.new("ShaderNodeTexWave")
-    wave.wave_type = "BANDS"
-    wave.bands_direction = "Z"
-    wave.inputs["Scale"].default_value = 6.8
+    # Triplanar-friendly projection: combine X+Y into U and Z into V so all 4 skyscraper facades are crisp!
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    add_xy = nodes.new("ShaderNodeMath")
+    add_xy.operation = "ADD"
+    comb = nodes.new("ShaderNodeCombineXYZ")
 
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.interpolation = "CONSTANT"
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (*stone_rgb, 1.0)  # Warm brushed titanium / architectural cladding!
-    ramp.color_ramp.elements[1].position = 0.48
-    ramp.color_ramp.elements[1].color = (0.03, 0.07, 0.14, 1.0)  # Sapphire reflective architectural glass!
+    brick = nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.0
+    brick.inputs["Scale"].default_value = 1.15
+    brick.inputs["Mortar Size"].default_value = 0.045
+    brick.inputs["Mortar Smooth"].default_value = 0.01
+    brick.inputs["Brick Width"].default_value = 0.62
+    brick.inputs["Row Height"].default_value = 0.36
+    brick.inputs["Color1"].default_value = (*glass_rgb, 1.0)
+    brick.inputs["Color2"].default_value = (glass_rgb[0] * 1.35, glass_rgb[1] * 1.35, glass_rgb[2] * 1.45, 1.0)
+    brick.inputs["Mortar"].default_value = (*mullion_rgb, 1.0)
 
-    rough_ramp = nodes.new("ShaderNodeValToRGB")
-    rough_ramp.color_ramp.interpolation = "CONSTANT"
-    rough_ramp.color_ramp.elements[0].position = 0.0
-    rough_ramp.color_ramp.elements[0].color = (0.34, 0.34, 0.34, 1.0)
-    rough_ramp.color_ramp.elements[1].position = 0.48
-    rough_ramp.color_ramp.elements[1].color = (0.05, 0.05, 0.05, 1.0)
+    # Mix Metallic & Roughness between Structural Steel Mullions (Fac=1) and Mirror Glass Panes (Fac=0)
+    mix_rough = nodes.new("ShaderNodeMapRange")
+    mix_rough.inputs["From Min"].default_value = 0.0
+    mix_rough.inputs["From Max"].default_value = 1.0
+    mix_rough.inputs["To Min"].default_value = 0.035  # Mirror glass!
+    mix_rough.inputs["To Max"].default_value = 0.30   # Brushed titanium mullions!
 
-    vor = nodes.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 18.5
-    vor.inputs["Randomness"].default_value = 0.0
-    em_ramp = nodes.new("ShaderNodeValToRGB")
-    em_ramp.color_ramp.interpolation = "CONSTANT"
-    em_ramp.color_ramp.elements[0].position = 0.0
-    em_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    em_ramp.color_ramp.elements[1].position = 0.74
-    em_ramp.color_ramp.elements[1].color = (*acc, 1.0)
+    mix_metal = nodes.new("ShaderNodeMapRange")
+    mix_metal.inputs["From Min"].default_value = 0.0
+    mix_metal.inputs["From Max"].default_value = 1.0
+    mix_metal.inputs["To Min"].default_value = 0.32   # Tinted glass reflectance
+    mix_metal.inputs["To Max"].default_value = 0.92   # Steel frame
 
-    bsdf.inputs["Metallic"].default_value = 0.72
+    # Subtle realistic warm interior office lights only inside glass panes (masked by 1 - mortar_fac!)
+    inv_mortar = nodes.new("ShaderNodeMath")
+    inv_mortar.operation = "SUBTRACT"
+    inv_mortar.inputs[0].default_value = 1.0
+
+    # Window occupancy brick with same grid so whole individual window panes light up cleanly!
+    brick_occ = nodes.new("ShaderNodeTexBrick")
+    brick_occ.offset = 0.0
+    brick_occ.inputs["Scale"].default_value = 1.15
+    brick_occ.inputs["Mortar Size"].default_value = 0.06
+    brick_occ.inputs["Brick Width"].default_value = 0.62
+    brick_occ.inputs["Row Height"].default_value = 0.36
+    brick_occ.inputs["Color1"].default_value = (0.0, 0.0, 0.0, 1.0)
+    brick_occ.inputs["Color2"].default_value = (1.0, 1.0, 1.0, 1.0)
+    brick_occ.inputs["Mortar"].default_value = (0.0, 0.0, 0.0, 1.0)
+
+    occ_ramp = nodes.new("ShaderNodeValToRGB")
+    occ_ramp.color_ramp.interpolation = "CONSTANT"
+    occ_ramp.color_ramp.elements[0].position = 0.0
+    occ_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    occ_ramp.color_ramp.elements[1].position = 0.72  # ~28% crisp architectural lit offices!
+    occ_ramp.color_ramp.elements[1].color = (*glow_rgb, 1.0)
+
+    em_mul = nodes.new("ShaderNodeMix")
+    em_mul.data_type = "RGBA"
+    em_mul.blend_type = "MULTIPLY"
+    em_mul.inputs["Factor"].default_value = 1.0
+
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.6
-        bsdf.inputs["Coat Roughness"].default_value = 0.05
+        bsdf.inputs["Coat Weight"].default_value = 0.95
+        bsdf.inputs["Coat Roughness"].default_value = 0.02
 
-    links.new(coord.outputs["Object"], wave.inputs["Vector"])
-    links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
-    links.new(wave.outputs["Fac"], rough_ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
-    links.new(rough_ramp.outputs["Color"], bsdf.inputs["Roughness"])
-    links.new(coord.outputs["Object"], vor.inputs["Vector"])
-    links.new(vor.outputs["Color"], em_ramp.inputs["Fac"])
+    links.new(coord.outputs["Object"], sep.inputs["Vector"])
+    links.new(sep.outputs["X"], add_xy.inputs[0])
+    links.new(sep.outputs["Y"], add_xy.inputs[1])
+    links.new(add_xy.outputs["Value"], comb.inputs["X"])
+    links.new(sep.outputs["Z"], comb.inputs["Y"])
+
+    links.new(comb.outputs["Vector"], brick.inputs["Vector"])
+    links.new(comb.outputs["Vector"], brick_occ.inputs["Vector"])
+
+    links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+    links.new(brick.outputs["Fac"], mix_rough.inputs["Value"])
+    links.new(mix_rough.outputs["Result"], bsdf.inputs["Roughness"])
+    links.new(brick.outputs["Fac"], mix_metal.inputs["Value"])
+    links.new(mix_metal.outputs["Result"], bsdf.inputs["Metallic"])
+
+    links.new(brick.outputs["Fac"], inv_mortar.inputs[1])
+    links.new(brick_occ.outputs["Color"], occ_ramp.inputs["Fac"])
+    links.new(occ_ramp.outputs["Color"], em_mul.inputs["A"])
+    links.new(inv_mortar.outputs["Value"], em_mul.inputs["B"])
+
     if "Emission Color" in bsdf.inputs:
-        links.new(em_ramp.outputs["Color"], bsdf.inputs["Emission Color"])
-        bsdf.inputs["Emission Strength"].default_value = 2.1
+        links.new(em_mul.outputs["Result"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = glow_strength
+
+    # Subtle bump on structural mullions for crisp grazing sunlight highlights!
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.14
+    links.new(brick.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
     links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
-def make_boulevard_asphalt_mat():
-    mat = bpy.data.materials.new("BoulevardAsphalt")
+def make_wet_boulevard_asphalt():
+    """Photorealistic wet city asphalt with mirror-gloss puddles & fine micro-aggregate bump."""
+    mat = bpy.data.materials.new("TitanWetAsphalt")
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
     nodes.clear()
     out = nodes.new("ShaderNodeOutputMaterial")
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (0.045, 0.05, 0.062, 1.0)  # Slate gray asphalt, NOT pitch black!
-    bsdf.inputs["Metallic"].default_value = 0.18
+    bsdf.inputs["Base Color"].default_value = (0.032, 0.036, 0.044, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.12
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.75
-        bsdf.inputs["Coat Roughness"].default_value = 0.06
+        bsdf.inputs["Coat Weight"].default_value = 0.9
+        bsdf.inputs["Coat Roughness"].default_value = 0.03
 
     coord = nodes.new("ShaderNodeTexCoord")
-    noise = nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 0.25
-    noise.inputs["Detail"].default_value = 8.0
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.38
-    ramp.color_ramp.elements[0].color = (0.05, 0.05, 0.05, 1.0)
-    ramp.color_ramp.elements[1].position = 0.68
-    ramp.color_ramp.elements[1].color = (0.42, 0.42, 0.42, 1.0)
+    puddle = nodes.new("ShaderNodeTexNoise")
+    puddle.inputs["Scale"].default_value = 0.18
+    puddle.inputs["Detail"].default_value = 8.0
+    puddle.inputs["Roughness"].default_value = 0.58
 
-    links.new(coord.outputs["Object"], noise.inputs["Vector"])
-    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.40
+    ramp.color_ramp.elements[0].color = (0.025, 0.025, 0.025, 1.0)  # Mirror rainwater puddle
+    ramp.color_ramp.elements[1].position = 0.64
+    ramp.color_ramp.elements[1].color = (0.48, 0.48, 0.48, 1.0)     # Textured damp asphalt
+
+    grain = nodes.new("ShaderNodeTexNoise")
+    grain.inputs["Scale"].default_value = 42.0
+    grain.inputs["Detail"].default_value = 10.0
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.06
+
+    links.new(coord.outputs["Object"], puddle.inputs["Vector"])
+    links.new(puddle.outputs["Fac"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
+    links.new(coord.outputs["Object"], grain.inputs["Vector"])
+    links.new(grain.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
-mat_asphalt = make_boulevard_asphalt_mat()
-mat_plaza_stone = make_pbr_mat("PlazaTitanium", (0.16, 0.18, 0.22), metallic=0.75, roughness=0.22, coat=0.5)
-mat_sidewalk = make_pbr_mat("SidewalkStone", (0.22, 0.24, 0.28), metallic=0.25, roughness=0.38)
-mat_gold = make_pbr_mat("MonumentGold", hex_to_rgb(PAL["gold_hex"]), metallic=0.96, roughness=0.14, coat=0.8, emission_rgb=hex_to_rgb(PAL["gold_hex"]), emission_str=1.6)
-mat_neon_cyan = make_pbr_mat("NeonCyan", hex_to_rgb(PAL["accent_hex"]), metallic=0.2, roughness=0.1, emission_rgb=hex_to_rgb(PAL["accent_hex"]), emission_str=14.0)
-mat_neon_pink = make_pbr_mat("NeonPink", hex_to_rgb(PAL["accent2_hex"]), metallic=0.2, roughness=0.1, emission_rgb=hex_to_rgb(PAL["accent2_hex"]), emission_str=14.0)
-mat_tire = make_pbr_mat("RubberTire", (0.03, 0.03, 0.035), metallic=0.1, roughness=0.65)
+def make_ocean_bay_mat():
+    """Rippling dark-sapphire reflective ocean bay catching the golden sunset & skyline lights."""
+    mat = bpy.data.materials.new("ShimmeringOceanBay")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (0.012, 0.032, 0.055, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.15
+    bsdf.inputs["Roughness"].default_value = 0.04
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 1.0
+        bsdf.inputs["Coat Roughness"].default_value = 0.02
+
+    coord = nodes.new("ShaderNodeTexCoord")
+    waves = nodes.new("ShaderNodeTexNoise")
+    waves.inputs["Scale"].default_value = 0.45
+    waves.inputs["Detail"].default_value = 10.0
+    waves.inputs["Roughness"].default_value = 0.62
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.18
+
+    links.new(coord.outputs["Object"], waves.inputs["Vector"])
+    links.new(waves.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+mat_asphalt = make_wet_boulevard_asphalt()
+mat_ocean = make_ocean_bay_mat()
+mat_granite = make_pbr("GraniteSidewalk", (0.19, 0.21, 0.24), metallic=0.18, roughness=0.32, coat=0.25)
+mat_curb = make_pbr("CurbChrome", (0.34, 0.36, 0.40), metallic=0.65, roughness=0.24)
+mat_crosswalk = make_pbr("CrosswalkPaint", (0.78, 0.80, 0.84), metallic=0.05, roughness=0.42)
+mat_titanium = make_pbr("BrushedTitanium", (0.28, 0.31, 0.36), metallic=0.92, roughness=0.22, coat=0.4)
+mat_dark_steel = make_pbr("DarkArchSteel", (0.055, 0.065, 0.085), metallic=0.88, roughness=0.26)
+mat_gold = make_pbr("RoyalGold", hex_to_rgb(PAL["gold_hex"]), metallic=0.96, roughness=0.14, coat=0.85, emission_rgb=hex_to_rgb(PAL["gold_hex"]), emission_str=1.2)
+mat_neon_cyan = make_pbr("NeonCyan", hex_to_rgb(PAL["accent_hex"]), metallic=0.1, roughness=0.1, emission_rgb=hex_to_rgb(PAL["accent_hex"]), emission_str=12.0)
+mat_neon_pink = make_pbr("NeonPink", hex_to_rgb(PAL["accent2_hex"]), metallic=0.1, roughness=0.1, emission_rgb=hex_to_rgb(PAL["accent2_hex"]), emission_str=12.0)
+mat_warm_lobby = make_pbr("WarmLobbyGlass", (0.08, 0.07, 0.06), metallic=0.35, roughness=0.06, coat=1.0, emission_rgb=(1.0, 0.68, 0.30), emission_str=0.62)
+mat_lamp_bulb = make_pbr("StreetLampLED", PAL["lamp_color"], metallic=0.0, roughness=0.1, emission_rgb=PAL["lamp_color"], emission_str=16.0)
+mat_headlight = make_pbr("CarHeadlight", (0.92, 0.97, 1.0), metallic=0.0, roughness=0.05, emission_rgb=(0.88, 0.95, 1.0), emission_str=22.0)
+mat_taillight = make_pbr("CarTaillight", (1.0, 0.04, 0.06), metallic=0.0, roughness=0.05, emission_rgb=(1.0, 0.04, 0.06), emission_str=18.0)
+mat_tire = make_pbr("RubberTire", (0.025, 0.025, 0.03), metallic=0.08, roughness=0.68)
+mat_foliage = make_pbr("BoulevardFoliage", (0.04, 0.16, 0.07), metallic=0.02, roughness=0.52)
+mat_trunk = make_pbr("TreeBark", (0.09, 0.06, 0.04), metallic=0.0, roughness=0.82)
+mat_red_beacon = make_pbr("AviationRed", (1.0, 0.05, 0.05), metallic=0.0, roughness=0.1, emission_rgb=(1.0, 0.05, 0.05), emission_str=14.0)
 
 CAR_PAINTS = [
-    make_pbr_mat("CarPaint_Crimson", (0.75, 0.03, 0.08), metallic=0.85, roughness=0.12, coat=1.0),
-    make_pbr_mat("CarPaint_Cyan", (0.02, 0.55, 0.92), metallic=0.88, roughness=0.10, coat=1.0),
-    make_pbr_mat("CarPaint_Gold", (0.92, 0.52, 0.04), metallic=0.90, roughness=0.14, coat=1.0),
-    make_pbr_mat("CarPaint_Pearl", (0.82, 0.85, 0.90), metallic=0.65, roughness=0.12, coat=1.0),
+    make_pbr("Clearcoat_Crimson", (0.68, 0.02, 0.05), metallic=0.88, roughness=0.09, coat=1.0),
+    make_pbr("Clearcoat_Sapphire", (0.02, 0.32, 0.88), metallic=0.90, roughness=0.08, coat=1.0),
+    make_pbr("Clearcoat_AmberGold", (0.85, 0.42, 0.02), metallic=0.92, roughness=0.10, coat=1.0),
+    make_pbr("Clearcoat_PearlSilver", (0.78, 0.82, 0.88), metallic=0.82, roughness=0.09, coat=1.0),
 ]
 
-FACADE_STYLES = [
-    make_architectural_facade_mat("Facade_Titanium", (0.32, 0.36, 0.42), PAL["accent_hex"]),
-    make_architectural_facade_mat("Facade_WarmStone", (0.44, 0.36, 0.28), PAL["gold_hex"]),
-    make_architectural_facade_mat("Facade_SlateBlue", (0.18, 0.26, 0.38), PAL["accent2_hex"]),
-    make_architectural_facade_mat("Facade_Champagne", (0.38, 0.35, 0.30), PAL["accent_hex"]),
+CURTAIN_FACADES = [
+    make_curtain_wall_glass_mat("Curtain_Sapphire", (0.22, 0.26, 0.32), (0.02, 0.05, 0.10), (1.0, 0.76, 0.42), 0.92),
+    make_curtain_wall_glass_mat("Curtain_Champagne", (0.36, 0.31, 0.26), (0.035, 0.045, 0.065), (0.55, 0.88, 1.0), 0.85),
+    make_curtain_wall_glass_mat("Curtain_ObsidianTeal", (0.14, 0.18, 0.24), (0.015, 0.04, 0.06), (1.0, 0.66, 0.32), 0.95),
+    make_curtain_wall_glass_mat("Curtain_TitaniumSilver", (0.32, 0.35, 0.40), (0.025, 0.055, 0.095), (0.76, 0.92, 1.0), 0.82),
 ]
 
-# --- Sun & Studio Fill Rig (Bright, crisp, dynamic shadows — ZERO crushed black!) ---
-sun_data = bpy.data.lights.new("GoldenSun", type="SUN")
+# --- Primary Golden-Hour Sun Lamp ---
+sun_data = bpy.data.lights.new("TitanGoldenSun", type="SUN")
 sun_data.energy = PAL["sun_energy"]
 sun_data.color = PAL["sun_color"]
-sun_data.angle = math.radians(1.8)
-sun_obj = bpy.data.objects.new("GoldenSun", sun_data)
-sun_obj.rotation_euler = (math.radians(62), math.radians(-28), math.radians(38))
+sun_data.angle = math.radians(1.6)
+sun_obj = bpy.data.objects.new("TitanGoldenSun", sun_data)
+sun_obj.rotation_euler = (math.radians(66), math.radians(-26), math.radians(38))
 col_world.objects.link(sun_obj)
 
-def add_area(name, loc, target, energy, size, color):
+def add_area_light(name, loc, target, energy, size, color):
     ld = bpy.data.lights.new(name, type="AREA")
     ld.energy = energy
     ld.size = size
@@ -383,39 +558,193 @@ def add_area(name, loc, target, energy, size, color):
     col_world.objects.link(lo)
     return lo
 
-add_area("SkyBounceFill", (-35, -35, 30), (0, 0, 4), 2200, 24.0, PAL["fill_color"])
-add_area("PlazaHeroRim", (14, 16, 10), (0, 6, 3), 1800, 10.0, PAL["rim_color"])
-add_area("PlazaFrontKey", (-8, -8, 8), (0, 6, 3), 1600, 8.0, (1.0, 0.94, 0.86))
+add_area_light("MechHeroKey", (-9, -5, 9), (0, 6, 3), 1400, 7.0, (1.0, 0.92, 0.80))
+add_area_light("MechHeroRim", (11, 14, 8), (0, 6, 3), 1200, 8.0, hex_to_rgb(PAL["accent_hex"]))
 
-# --- Ground Boulevard, Sidewalks & Glowing Lane Dividers ---
-bpy.ops.mesh.primitive_plane_add(size=2400, location=(0, 0, 0))
-ground = bpy.context.active_object
-ground.data.materials.append(mat_asphalt)
-move_to_collection(ground, col_world)
-
-# Raised architectural sidewalks flanking the main 16m Grand Boulevard (X = -8..+8 is the 4-lane road!)
-for side_x in (-13.5, 13.5):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(side_x, 0, 0.12))
-    sw = bpy.context.active_object
-    sw.scale = (9.0, 180.0, 0.24)
-    sw.data.materials.append(mat_sidewalk)
-    move_to_collection(sw, col_world)
-
-# Glowing boulevard lane lines
-for lane_x in (-8.2, 0.0, 8.2):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(lane_x, 0, 0.015))
-    ln = bpy.context.active_object
-    ln.scale = (0.09, 180.0, 0.02)
-    ln.data.materials.append(mat_neon_cyan if lane_x != 0 else mat_gold)
-    move_to_collection(ln, col_world)
-
-# Timeline setup: 8.0s = 192 frames @ 24fps (4 crisp 2.0s shots!)
-total_frames = FRAMES_OVERRIDE if FRAMES_OVERRIDE > 0 else max(96, FPS * 8)
+# Timeline: 144 frames @ 24fps (6.0 seconds of 4 dynamic 1.5s Hollywood cuts!)
+total_frames = FRAMES_OVERRIDE if FRAMES_OVERRIDE > 0 else max(96, FPS * 6)
 scene.frame_start = 1
 scene.frame_end = total_frames
 
-# --- Helper: Import & Center Real `.glb` Asset Cleanly Under a Pivot ---
-def import_glb_centered(glb_path, target_col, scale=1.0, override_mat=None, wheel_spin_dist=0.0):
+# ==============================================================================
+# 1. GRAND BOULEVARD, SHIMMERING BAY, GRANITE SIDEWALKS, CROSSWALKS & STREETLAMPS
+# ==============================================================================
+# Rippling ocean bay extending to infinite horizon (replaces flat empty ground!)
+bpy.ops.mesh.primitive_plane_add(size=2400, location=(0, 220, -0.35))
+ocean = bpy.context.active_object
+ocean.name = "ShimmeringBayWater"
+ocean.data.materials.append(mat_ocean)
+move_to_col(ocean, col_world)
+
+# Main elevated Waterfront Boulevard Causeway Deck (X = -34..+34, Y = -65..+62)
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, -2, -0.18))
+deck = bpy.context.active_object
+deck.scale = (68.0, 128.0, 0.36)
+deck.data.materials.append(mat_asphalt)
+move_to_col(deck, col_street)
+
+# Beveled Granite Sidewalks + Chrome Curbs flanking the 16m 4-Lane Boulevard
+for side_x in (-13.5, 13.5):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(side_x, -2, 0.14))
+    sw = bpy.context.active_object
+    sw.scale = (10.5, 126.0, 0.28)
+    sw.data.materials.append(mat_granite)
+    move_to_col(sw, col_street)
+
+    curb_x = side_x + (5.3 if side_x < 0 else -5.3)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(curb_x, -2, 0.16))
+    curb = bpy.context.active_object
+    curb.scale = (0.28, 126.0, 0.32)
+    curb.data.materials.append(mat_curb)
+    move_to_col(curb, col_street)
+
+# Glowing Cyber Lane Strips + Real Zebra Crosswalk Stripes!
+for lane_x in (-8.05, 0.0, 8.05):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(lane_x, -2, 0.012))
+    ln = bpy.context.active_object
+    ln.scale = (0.08, 124.0, 0.015)
+    ln.data.materials.append(mat_neon_cyan if lane_x != 0 else mat_gold)
+    move_to_col(ln, col_street)
+
+for cw_y in (-16.0, 26.0):
+    for stripe_x in range(-7, 8, 2):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(stripe_x * 0.95, cw_y, 0.015))
+        st = bpy.context.active_object
+        st.scale = (0.62, 2.8, 0.015)
+        st.data.materials.append(mat_crosswalk)
+        move_to_col(st, col_street)
+
+# 16 Modern Architectural Curved Streetlamps + Real Warm Point Lights + Planter Trees!
+for idx_l, ly in enumerate(range(-40, 52, 12)):
+    for side in (-1, 1):
+        lx = side * 8.9
+        # Sleek brushed-steel lamp post + overhang arm + glowing warm LED head
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.075, depth=5.2, location=(lx, ly, 2.6))
+        pole = bpy.context.active_object
+        pole.data.materials.append(mat_dark_steel)
+        move_to_col(pole, col_street)
+
+        arm_x = lx - side * 0.85
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(arm_x, ly, 5.15))
+        arm = bpy.context.active_object
+        arm.scale = (1.7, 0.12, 0.10)
+        arm.data.materials.append(mat_dark_steel)
+        move_to_col(arm, col_street)
+
+        lamp_x = lx - side * 1.45
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(lamp_x, ly, 5.06))
+        head = bpy.context.active_object
+        head.scale = (0.55, 0.22, 0.06)
+        head.data.materials.append(mat_lamp_bulb)
+        move_to_col(head, col_street)
+
+        # Real Cycles point light casting warm golden pools onto wet asphalt!
+        if idx_l % 2 == 0:
+            pl_d = bpy.data.lights.new(f"StreetLight_{idx_l}_{side}", type="POINT")
+            pl_d.energy = 260.0
+            pl_d.color = PAL["lamp_color"]
+            pl_d.shadow_soft_size = 0.45
+            pl_o = bpy.data.objects.new(f"StreetLight_{idx_l}_{side}", pl_d)
+            pl_o.location = (lamp_x, ly, 4.7)
+            col_street.objects.link(pl_o)
+
+        # Illuminated Architectural Planter + Organic Multi-Cluster Boulevard Tree (NO smooth eggs!)
+        ty = ly + 6.0
+        tx = side * 10.6
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, ty, 0.48))
+        planter = bpy.context.active_object
+        planter.scale = (1.65, 1.65, 0.44)
+        planter.data.materials.append(mat_dark_steel)
+        move_to_col(planter, col_street)
+
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, ty, 0.71))
+        p_rim = bpy.context.active_object
+        p_rim.scale = (1.68, 1.68, 0.04)
+        p_rim.data.materials.append(mat_gold)
+        move_to_col(p_rim, col_street)
+
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.12, depth=1.8, location=(tx, ty, 1.55))
+        trunk = bpy.context.active_object
+        trunk.data.materials.append(mat_trunk)
+        move_to_col(trunk, col_street)
+
+        for ox, oy, oz, rad in [
+            (0.0, 0.0, 2.95, 0.85),
+            (0.55, 0.35, 2.55, 0.62),
+            (-0.52, 0.28, 2.62, 0.58),
+            (0.18, -0.52, 2.48, 0.60),
+        ]:
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=rad, location=(tx + ox, ty + oy, oz))
+            puff = bpy.context.active_object
+            puff.data.materials.append(mat_foliage)
+            move_to_col(puff, col_street)
+
+# ==============================================================================
+# 2. INFINITE DISTANT MEGACITY SKYLINE + 140m ORBITAL SPIRE + SUSPENSION BRIDGE
+# ==============================================================================
+# Twin-Pylon Futuristic Cable-Stayed Arch Bridge crossing the bay at Y = +82
+BRIDGE_Y = 82.0
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, BRIDGE_Y, 1.4))
+b_deck = bpy.context.active_object
+b_deck.scale = (170.0, 7.5, 0.9)
+b_deck.data.materials.append(mat_dark_steel)
+move_to_col(b_deck, col_horizon)
+
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, BRIDGE_Y - 3.6, 1.95))
+b_rail = bpy.context.active_object
+b_rail.scale = (170.0, 0.25, 0.22)
+b_rail.data.materials.append(mat_neon_cyan)
+move_to_col(b_rail, col_horizon)
+
+for px in (-28.0, 28.0):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=1.2, depth=38.0, location=(px, BRIDGE_Y, 19.0))
+    pylon = bpy.context.active_object
+    pylon.data.materials.append(mat_titanium)
+    move_to_col(pylon, col_horizon)
+
+    bpy.ops.mesh.primitive_torus_add(major_radius=2.2, minor_radius=0.18, location=(px, BRIDGE_Y, 37.0))
+    p_ring = bpy.context.active_object
+    p_ring.data.materials.append(mat_gold)
+    move_to_col(p_ring, col_horizon)
+
+# Towering 140m Central Orbital Space-Elevator Spire rising into the golden sunset clouds!
+SPIRE_Y = 148.0
+bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=4.8, depth=130.0, location=(0, SPIRE_Y, 65.0))
+orb_spire = bpy.context.active_object
+orb_spire.data.materials.append(CURTAIN_FACADES[0])
+move_to_col(orb_spire, col_horizon)
+
+for rz in (32.0, 58.0, 86.0):
+    bpy.ops.mesh.primitive_torus_add(major_radius=9.5 - rz * 0.04, minor_radius=0.32, location=(0, SPIRE_Y, rz))
+    sring = bpy.context.active_object
+    sring.data.materials.append(mat_neon_cyan if rz != 58.0 else mat_gold)
+    move_to_col(sring, col_horizon)
+
+# 28 Distant Layered Megacity Skyline Towers wrapping behind the bay (ZERO empty void!)
+for d_idx in range(28):
+    ang = math.radians(15 + (d_idx / 27.0) * 150)  # Arc spanning behind +Y horizon!
+    dist_r = RNG.uniform(118.0, 178.0)
+    dx = math.cos(ang) * dist_r
+    dy = 30.0 + math.sin(ang) * dist_r
+    dw = RNG.uniform(6.5, 13.5)
+    dh = RNG.uniform(22.0, 76.0)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(dx, dy, dh * 0.5))
+    dtow = bpy.context.active_object
+    dtow.scale = (dw, dw * 0.9, dh)
+    bpy.ops.object.transform_apply(scale=True)
+    dtow.data.materials.append(CURTAIN_FACADES[d_idx % len(CURTAIN_FACADES)])
+    move_to_col(dtow, col_horizon)
+
+    if dh > 45.0:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.45, location=(dx, dy, dh + 1.2))
+        av = bpy.context.active_object
+        av.data.materials.append(mat_red_beacon)
+        move_to_col(av, col_horizon)
+
+# ==============================================================================
+# Helper: Import, Smooth & Center Real `.glb` Asset Cleanly Under a Pivot
+# ==============================================================================
+def import_glb_centered(glb_path, target_col, scale=1.0, override_mat=None, wheel_spin_dist=0.0, smooth=False):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=glb_path)
     imported = [o for o in bpy.data.objects if o not in before]
@@ -439,14 +768,15 @@ def import_glb_centered(glb_path, target_col, scale=1.0, override_mat=None, whee
     offset_holder.location = (-cx * scale, -cy * scale, -min_z * scale)
     target_col.objects.link(offset_holder)
 
-    roots = [o for o in imported if o.parent is None]
-    for r in roots:
+    for r in [o for o in imported if o.parent is None]:
         r.parent = offset_holder
 
     for o in imported:
-        move_to_collection(o, target_col)
+        move_to_col(o, target_col)
         if "Icosphere" in o.name and o.type == "MESH":
             o.hide_render = True
+        if smooth and o.type == "MESH":
+            apply_smooth(o)
         if override_mat and o.type == "MESH":
             o.data.materials.clear()
             if "wheel" in o.name.lower():
@@ -461,24 +791,33 @@ def import_glb_centered(glb_path, target_col, scale=1.0, override_mat=None, whee
 
     return pivot, imported
 
-# --- 1. CENTRAL HERO COMMAND PLAZA + 59-MATERIAL ANIMATED HUMANOID ROBOT MECH (`BrainStem.glb`) ---
+# ==============================================================================
+# 3. MULTI-TIERED CHROME TECH DAIS + 59-MATERIAL ARTICULATED ROBOT MECH
+# ==============================================================================
 PLAZA_Y = 6.0
-bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=5.2, depth=0.45, location=(0, PLAZA_Y, 0.22))
-plaza_base = bpy.context.active_object
-plaza_base.data.materials.append(mat_plaza_stone)
-move_to_collection(plaza_base, col_plaza)
-
-# Counter-rotating glowing holographic rings around the Mech Plaza (framed below waist & above head so Mech chest/face is 100% unobstructed!)
-for r_idx, (rad, z_h, mat_r, spd) in enumerate([
-    (5.0, 0.48, mat_neon_cyan, 2.0),
-    (4.2, 0.85, mat_neon_pink, -2.6),
-    (4.5, 6.6, mat_gold, 2.2),
+for step_i, (rad, h_step, z_c, mat_s) in enumerate([
+    (5.8, 0.22, 0.11, mat_dark_steel),
+    (5.1, 0.24, 0.34, mat_titanium),
+    (4.5, 0.10, 0.50, mat_dark_steel),
 ]):
-    bpy.ops.mesh.primitive_torus_add(major_radius=rad, minor_radius=0.045, major_segments=64, location=(0, PLAZA_Y, z_h))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=rad, depth=h_step, location=(0, PLAZA_Y, z_c))
+    st_cyl = bpy.context.active_object
+    apply_smooth(st_cyl)
+    st_cyl.data.materials.append(mat_s)
+    move_to_col(st_cyl, col_plaza)
+
+# Rotating Glowing Brushed-Gold & Cyan Holographic Rings (unobstructed!)
+for r_idx, (rad, z_h, mat_r, spd) in enumerate([
+    (5.2, 0.48, mat_neon_cyan, 2.0),
+    (4.6, 0.62, mat_neon_pink, -2.5),
+    (4.8, 6.8, mat_gold, 2.2),
+]):
+    bpy.ops.mesh.primitive_torus_add(major_radius=rad, minor_radius=0.048, major_segments=64, location=(0, PLAZA_Y, z_h))
     ring = bpy.context.active_object
-    ring.rotation_euler = (math.radians(5 if r_idx == 1 else -4), 0, 0)
+    apply_smooth(ring)
+    ring.rotation_euler = (math.radians(4 if r_idx == 1 else -3), 0, 0)
     ring.data.materials.append(mat_r)
-    move_to_collection(ring, col_plaza)
+    move_to_col(ring, col_plaza)
     ring.keyframe_insert(data_path="rotation_euler", frame=1)
     ring.rotation_euler.z += spd * math.pi
     ring.keyframe_insert(data_path="rotation_euler", frame=total_frames)
@@ -486,91 +825,97 @@ for r_idx, (rad, z_h, mat_r, spd) in enumerate([
 mech_path = os.path.join(MODELS_DIR, "characters", "mech-brainstem.glb")
 mech_focus_pos = Vector((0, PLAZA_Y, 3.2))
 if os.path.exists(mech_path) and os.path.getsize(mech_path) > 100000:
-    mech_pivot, mech_objs = import_glb_centered(mech_path, col_plaza, scale=2.15)
-    mech_pivot.location = (0, PLAZA_Y, 0.45)
-    # Orient front of humanoid robot 3/4 toward camera!
+    mech_pivot, _ = import_glb_centered(mech_path, col_plaza, scale=2.2, smooth=True)
+    mech_pivot.location = (0, PLAZA_Y, 0.55)
     mech_pivot.rotation_euler = (0, 0, math.radians(-145))
-    mech_focus_pos = Vector((0, PLAZA_Y, 3.2))
 
-# Also add the skeletal-animated running Fox along the right sidewalk!
-fox_path = os.path.join(MODELS_DIR, "characters", "fox-animated.glb")
-if os.path.exists(fox_path):
-    fox_pivot, fox_objs = import_glb_centered(fox_path, col_plaza, scale=0.022)
-    for o in fox_objs:
-        if o.animation_data and o.animation_data.action:
-            run_act = next((a for a in bpy.data.actions if "Run" in a.name), None)
-            if run_act:
-                o.animation_data.action = run_act
-    fox_pivot.location = (10.5, -24.0, 0.25)
-    fox_pivot.keyframe_insert(data_path="location", frame=1)
-    fox_pivot.location = (10.5, 22.0, 0.25)
-    fox_pivot.keyframe_insert(data_path="location", frame=total_frames)
-
-# --- 2. REAL 3D `.glb` ARCHITECTURAL SKYSCRAPERS LINING BOTH SIDES OF THE GRAND BOULEVARD ---
-SKYSCRAPER_FILES = [
-    os.path.join(MODELS_DIR, "buildings", f)
-    for f in [
-        "skyscraper-a.glb", "skyscraper-b.glb", "skyscraper-c.glb",
-        "skyscraper-d.glb", "skyscraper-e.glb", "building-a.glb",
-        "building-c.glb", "building-f.glb",
-    ]
-    if os.path.exists(os.path.join(MODELS_DIR, "buildings", f))
-]
-
-entities = DATA.get("entities", [])[:36]
-building_tops = []
+# ==============================================================================
+# 4. ARCHITECTURAL CURTAIN-WALL GLASS SKYSCRAPERS WITH ILLUMINATED LOBBIES & SIGNS
+# ==============================================================================
+entities = DATA.get("entities", [])[:28]
 
 for idx, ent in enumerate(entities):
     side = -1 if idx % 2 == 0 else 1
     row = idx // 2
-    tier = row % 2  # Front avenue row + taller second skyline row!
-    bx = side * (16.5 + tier * 10.5)
-    by = -44.0 + (row // 2) * 11.5
+    tier = row % 2
+    bx = side * (17.5 + tier * 11.5)
+    by = -44.0 + (row // 2) * 14.5
     raw_h = float((ent.get("size") or [1.5, 5.0, 1.5])[1])
-    z_scale = max(2.6, min(6.2, raw_h * 0.48 + tier * 1.4))
-    xy_scale = 3.4 + tier * 0.8
+    h_tot = max(12.0, min(32.0, raw_h * 1.85 + tier * 7.5))
+    w_tot = 6.2 + (idx % 3) * 1.1
+    d_tot = 6.8 + (idx % 2) * 1.4
 
-    facade_mat = FACADE_STYLES[idx % len(FACADE_STYLES)]
-    glb_file = SKYSCRAPER_FILES[idx % len(SKYSCRAPER_FILES)] if SKYSCRAPER_FILES else None
+    facade_mat = CURTAIN_FACADES[idx % len(CURTAIN_FACADES)]
+    b_piv = bpy.data.objects.new(f"Skyscraper_{idx}", None)
+    b_piv.location = (bx, by, 0.25)
+    col_city.objects.link(b_piv)
 
-    if glb_file:
-        b_piv, _ = import_glb_centered(glb_file, col_city, scale=1.0, override_mat=facade_mat)
-        b_piv.location = (bx, by, 0.22)
-        b_piv.rotation_euler = (0, 0, math.radians(90 if side < 0 else -90))
-        final_scale = (xy_scale, xy_scale, z_scale)
-    else:
-        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(bx, by, z_scale))
-        b_piv = bpy.context.active_object
-        b_piv.data.materials.append(facade_mat)
-        move_to_collection(b_piv, col_city)
-        final_scale = (xy_scale * 0.6, xy_scale * 0.6, z_scale)
+    # Illuminated Ground-Floor Architectural Glass Lobby
+    lobby_h = 3.2
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, lobby_h * 0.5))
+    lobby = bpy.context.active_object
+    lobby.scale = (w_tot * 1.04, d_tot * 1.04, lobby_h)
+    lobby.data.materials.append(mat_warm_lobby if idx % 2 == 0 else mat_dark_steel)
+    lobby.parent = b_piv
+    move_to_col(lobby, col_city)
 
-    # Staggered animated rise-in with subtle spring settle during Shot 1!
-    if row < 8:
-        f0 = 1 + row * 3
-        f_peak = min(total_frames, f0 + 16)
-        f_settle = min(total_frames, f_peak + 6)
-        b_piv.scale = (final_scale[0], final_scale[1], final_scale[2] * 0.15)
-        b_piv.keyframe_insert(data_path="scale", frame=1)
-        b_piv.keyframe_insert(data_path="scale", frame=f0)
-        b_piv.scale = (final_scale[0], final_scale[1], final_scale[2] * 1.06)
-        b_piv.keyframe_insert(data_path="scale", frame=f_peak)
-        b_piv.scale = final_scale
-        b_piv.keyframe_insert(data_path="scale", frame=f_settle)
-    else:
-        b_piv.scale = final_scale
+    # Main Curtain-Wall Glass & Titanium Mullion Shaft (Beveled!)
+    shaft_h = h_tot * 0.72
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, lobby_h + shaft_h * 0.5))
+    shaft = bpy.context.active_object
+    shaft.scale = (w_tot, d_tot, shaft_h)
+    bpy.ops.object.transform_apply(scale=True)
+    bev = shaft.modifiers.new("Bevel", type="BEVEL")
+    bev.width = 0.14
+    bev.segments = 2
+    shaft.data.materials.append(facade_mat)
+    shaft.parent = b_piv
+    move_to_col(shaft, col_city)
 
-    top_z = 2.88 * z_scale
-    building_tops.append(Vector((bx, by, top_z)))
+    # Stepped Upper Architectural Penthouse + Glowing Crown Trim + Spire
+    pent_h = h_tot * 0.18
+    pent_z = lobby_h + shaft_h
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, pent_z + pent_h * 0.5))
+    pent = bpy.context.active_object
+    pent.scale = (w_tot * 0.74, d_tot * 0.74, pent_h)
+    bpy.ops.object.transform_apply(scale=True)
+    pent.data.materials.append(mat_dark_steel)
+    pent.parent = b_piv
+    move_to_col(pent, col_city)
 
-    # Glowing rooftop beacon crown
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, by, top_z + 0.3))
-    beacon = bpy.context.active_object
-    beacon.scale = (2.4, 2.4, 0.18)
-    beacon.data.materials.append(mat_neon_cyan if idx % 3 != 0 else mat_gold)
-    move_to_collection(beacon, col_fx)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, pent_z + pent_h + 0.12))
+    crown = bpy.context.active_object
+    crown.scale = (w_tot * 0.78, d_tot * 0.78, 0.22)
+    crown.data.materials.append(mat_neon_cyan if idx % 3 != 0 else mat_gold)
+    crown.parent = b_piv
+    move_to_col(crown, col_city)
 
-# --- 3. REAL 3D CARS DRIVING DOWN THE 4-LANE BOULEVARD WITH SPINNING WHEELS! ---
+    # Vertical Neon Architectural Blade Sign facing the Grand Boulevard on front-row towers!
+    if tier == 0 and idx % 2 == 0:
+        sign_x = -side * (w_tot * 0.54)
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sign_x, 0, lobby_h + shaft_h * 0.48))
+        blade = bpy.context.active_object
+        blade.scale = (0.28, 0.95, shaft_h * 0.52)
+        blade.data.materials.append(mat_neon_pink if idx % 4 == 0 else mat_neon_cyan)
+        blade.parent = b_piv
+        move_to_col(blade, col_city)
+
+    if h_tot >= 18.0:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=4.5, location=(0, 0, pent_z + pent_h + 2.3))
+        spire = bpy.context.active_object
+        spire.data.materials.append(mat_titanium)
+        spire.parent = b_piv
+        move_to_col(spire, col_city)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.18, location=(0, 0, pent_z + pent_h + 4.6))
+        tip = bpy.context.active_object
+        tip.data.materials.append(mat_red_beacon)
+        tip.parent = b_piv
+        move_to_col(tip, col_city)
+
+# ==============================================================================
+# 5. SMOOTH-SHADED CLEARCOAT 3D CARS WITH LED HEADLIGHTS, TAILLIGHTS & SPINNING WHEELS
+# ==============================================================================
 CAR_FILES = [
     os.path.join(MODELS_DIR, "vehicles", f)
     for f in ["car-future.glb", "car-sports.glb", "car-police.glb", "car-suv.glb"]
@@ -578,46 +923,57 @@ CAR_FILES = [
 ]
 
 LANES = [
-    (-5.8, -1, 46.0, -48.0),
-    (-2.6, -1, 32.0, -62.0),
-    (2.6, 1, -48.0, 46.0),
-    (5.8, 1, -30.0, 64.0),
+    (-5.6, -1, 46.0, -48.0),
+    (-2.5, -1, 30.0, -60.0),
+    (2.5, 1, -46.0, 48.0),
+    (5.6, 1, -28.0, 62.0),
 ]
 
-hero_car_pivot = None
 for c_idx in range(8):
     if not CAR_FILES:
         break
     lane_x, dir_y, y_start, y_end = LANES[c_idx % len(LANES)]
     offset_y = (c_idx // 4) * (-22.0 * dir_y)
-    ys = y_start + offset_y
-    ye = y_end + offset_y
-    dist = ye - ys
+    ys, ye = y_start + offset_y, y_end + offset_y
 
-    car_mat = CAR_PAINTS[c_idx % len(CAR_PAINTS)]
     car_piv, _ = import_glb_centered(
         CAR_FILES[c_idx % len(CAR_FILES)],
         col_vehicles,
         scale=1.55,
-        override_mat=car_mat,
-        wheel_spin_dist=abs(dist),
+        override_mat=CAR_PAINTS[c_idx % len(CAR_PAINTS)],
+        wheel_spin_dist=abs(ye - ys),
+        smooth=True,
     )
+
+    # Real Glowing White LED Headlight Bar + Bright Red Tail-Light Bar attached to every car!
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 2.02, 0.56))
+    hl = bpy.context.active_object
+    hl.scale = (1.55, 0.12, 0.14)
+    hl.data.materials.append(mat_headlight)
+    hl.parent = car_piv
+    move_to_col(hl, col_vehicles)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, -2.02, 0.62))
+    tl = bpy.context.active_object
+    tl.scale = (1.60, 0.12, 0.14)
+    tl.data.materials.append(mat_taillight)
+    tl.parent = car_piv
+    move_to_col(tl, col_vehicles)
+
     car_piv.rotation_euler = (0, 0, 0 if dir_y > 0 else math.pi)
     car_piv.location = (lane_x, ys, 0.02)
     car_piv.keyframe_insert(data_path="location", frame=1)
     car_piv.location = (lane_x, ye, 0.02)
     car_piv.keyframe_insert(data_path="location", frame=total_frames)
 
-    # Linear interpolation for constant high-speed road velocity + motion blur!
     if car_piv.animation_data and car_piv.animation_data.action:
         for fc in getattr(car_piv.animation_data.action, "fcurves", []):
             for kp in fc.keyframe_points:
                 kp.interpolation = "LINEAR"
 
-    if c_idx == 2:
-        hero_car_pivot = car_piv
-
-# --- 4. REAL 3D SCI-FI SPACECRAFT BANKING THROUGH THE SKYLINE WITH THRUSTER TRAILS! ---
+# ==============================================================================
+# 6. BANKING 3D SCI-FI INTERCEPTORS WITH REAL MOVING ENGINE POINT LIGHTS!
+# ==============================================================================
 SHIP_FILES = [
     os.path.join(MODELS_DIR, "scifi", f)
     for f in ["speeder-a.glb", "craft-racer.glb", "craft-cargo.glb"]
@@ -628,24 +984,34 @@ hero_ship_pivot = None
 for s_idx in range(5):
     if not SHIP_FILES:
         break
-    ship_piv, _ = import_glb_centered(SHIP_FILES[s_idx % len(SHIP_FILES)], col_vehicles, scale=1.9)
-    # Glowing plasma thruster cone attached to rear of ship
-    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.38, depth=2.2, location=(0, -2.2, 0.65), rotation=(math.radians(-90), 0, 0))
-    thruster = bpy.context.active_object
-    thruster.data.materials.append(mat_neon_cyan if s_idx % 2 == 0 else mat_neon_pink)
-    thruster.parent = ship_piv
-    move_to_collection(thruster, col_vehicles)
+    ship_piv, _ = import_glb_centered(SHIP_FILES[s_idx % len(SHIP_FILES)], col_vehicles, scale=2.0, smooth=True)
 
-    base_alt = 8.5 + s_idx * 2.4
+    # Twin glowing plasma afterburner plumes + real Cycles Point Light illuminating skyscrapers as ship flies by!
+    for ex in (-0.42, 0.42):
+        bpy.ops.mesh.primitive_cone_add(vertices=18, radius1=0.26, depth=2.6, location=(ex, -2.35, 0.65), rotation=(math.radians(-90), 0, 0))
+        plume = bpy.context.active_object
+        apply_smooth(plume)
+        plume.data.materials.append(mat_neon_cyan if s_idx % 2 == 0 else mat_neon_pink)
+        plume.parent = ship_piv
+        move_to_col(plume, col_vehicles)
+
+    eng_ld = bpy.data.lights.new(f"ShipEngineLight_{s_idx}", type="POINT")
+    eng_ld.energy = 850.0
+    eng_ld.color = hex_to_rgb(PAL["accent_hex"] if s_idx % 2 == 0 else PAL["accent2_hex"])
+    eng_lo = bpy.data.objects.new(f"ShipEngineLight_{s_idx}", eng_ld)
+    eng_lo.location = (0, -2.8, 0.7)
+    eng_lo.parent = ship_piv
+    col_vehicles.objects.link(eng_lo)
+
+    base_alt = 9.0 + s_idx * 2.5
     dir_s = 1 if s_idx % 2 == 0 else -1
     for k in range(9):
         frac = k / 8.0
         fnum = 1 + int(frac * (total_frames - 1))
-        sy = (-52.0 + frac * 108.0) * dir_s
-        sx = math.sin(frac * math.pi * 2.0 + s_idx) * 6.2
-        sz = base_alt + math.cos(frac * math.pi * 2.0 + s_idx) * 1.6
-        bank_roll = -math.cos(frac * math.pi * 2.0 + s_idx) * math.radians(26) * dir_s
-
+        sy = (-48.0 + frac * 102.0) * dir_s
+        sx = math.sin(frac * math.pi * 2.0 + s_idx) * 5.8
+        sz = base_alt + math.cos(frac * math.pi * 2.0 + s_idx) * 1.4
+        bank_roll = -math.cos(frac * math.pi * 2.0 + s_idx) * math.radians(28) * dir_s
         ship_piv.location = (sx, sy, sz)
         ship_piv.rotation_euler = (0, bank_roll, 0 if dir_s > 0 else math.pi)
         ship_piv.keyframe_insert(data_path="location", frame=fnum)
@@ -654,79 +1020,49 @@ for s_idx in range(5):
     if s_idx == 0:
         hero_ship_pivot = ship_piv
 
-# --- 5. SLEEK ANIMATED DATA ENERGY ORBS RACING ALONG 4 HERO CONDUITS ---
-mat_conduit_soft = make_pbr_mat("ConduitSoft", hex_to_rgb(PAL["accent_hex"]), metallic=0.3, roughness=0.2, emission_rgb=hex_to_rgb(PAL["accent_hex"]), emission_str=4.2)
-plaza_core_pt = Vector((0, PLAZA_Y, 6.6))
-for b_idx, b_top in enumerate(building_tops[:4]):
-    mid = (b_top + plaza_core_pt) * 0.5
-    mid.z += 4.2
-    cdata = bpy.data.curves.new(f"Conduit_{b_idx}", type="CURVE")
-    cdata.dimensions = "3D"
-    cdata.bevel_depth = 0.028
-    spline = cdata.splines.new("BEZIER")
-    spline.bezier_points.add(2)
-    for i, pt in enumerate([b_top, mid, plaza_core_pt]):
-        bp = spline.bezier_points[i]
-        bp.co = pt
-        bp.handle_left_type = "AUTO"
-        bp.handle_right_type = "AUTO"
-    cobj = bpy.data.objects.new(f"ConduitObj_{b_idx}", cdata)
-    cobj.data.materials.append(mat_conduit_soft)
-    move_to_collection(cobj, col_fx)
-
-    # Moving glowing data packet sphere racing from skyscraper to Command Plaza!
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.22)
-    orb = bpy.context.active_object
-    orb.data.materials.append(mat_neon_pink if b_idx % 2 == 0 else mat_gold)
-    move_to_collection(orb, col_fx)
-    for k in range(7):
-        u = ((k / 6.0) + b_idx * 0.25) % 1.0
-        pt = (1 - u) ** 2 * b_top + 2 * (1 - u) * u * mid + (u ** 2) * plaza_core_pt
-        fnum = 1 + int((k / 6.0) * (total_frames - 1))
-        orb.location = pt
-        orb.keyframe_insert(data_path="location", frame=fnum)
-
-# --- 6. HIGH-CONTRAST OBSIDIAN HOLOGRAPHIC MONOLITH + GOLD/CYAN 3D MONUMENT TITLE ---
+# ==============================================================================
+# 7. SLEEK BRUSHED-CHROME & ROYAL-GOLD 3D MONUMENT TITLE (ZERO CLUTTER!)
+# ==============================================================================
 title_text = str(DATA.get("title", "HYPERFORGE 3D")).split("/")[-1].upper()
-panel_w = max(16.0, len(title_text) * 1.65)
-mat_monolith = make_pbr_mat("ObsidianMonolith", (0.015, 0.022, 0.04), metallic=0.88, roughness=0.14, coat=0.9)
+panel_w = max(16.5, len(title_text) * 1.62)
+mat_monolith = make_pbr("ObsidianGlassMonolith", (0.012, 0.018, 0.032), metallic=0.90, roughness=0.10, coat=1.0)
 
-bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, PLAZA_Y + 6.35, 15.6))
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, PLAZA_Y + 8.35, 16.5))
 monolith = bpy.context.active_object
-monolith.scale = (panel_w, 0.28, 3.6)
+monolith.scale = (panel_w, 0.26, 3.5)
 monolith.data.materials.append(mat_monolith)
-move_to_collection(monolith, col_fx)
+move_to_col(monolith, col_fx)
 
-# Glowing cyan border rim around the monolith title plate
-bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, PLAZA_Y + 6.42, 15.6))
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, PLAZA_Y + 8.42, 16.5))
 mono_rim = bpy.context.active_object
-mono_rim.scale = (panel_w + 0.24, 0.16, 3.82)
+mono_rim.scale = (panel_w + 0.22, 0.14, 3.72)
 mono_rim.data.materials.append(mat_neon_cyan)
-move_to_collection(mono_rim, col_fx)
+move_to_col(mono_rim, col_fx)
 
-bpy.ops.object.text_add(location=(0, PLAZA_Y + 6.05, 14.8))
+bpy.ops.object.text_add(location=(0, PLAZA_Y + 8.05, 15.7))
 txt_obj = bpy.context.active_object
 txt_obj.data.body = title_text
 txt_obj.data.align_x = "CENTER"
 txt_obj.data.extrude = 0.26
 txt_obj.data.bevel_depth = 0.04
-txt_obj.data.size = 2.15
+txt_obj.data.size = 2.1
 txt_obj.data.space_character = 1.12
 txt_obj.rotation_euler = (math.radians(90), 0, 0)
 txt_obj.data.materials.append(mat_gold)
-move_to_collection(txt_obj, col_fx)
+move_to_col(txt_obj, col_fx)
 
 # ==============================================================================
-# 7. FOUR MULTI-CAMERA HOLLYWOOD DIRECTOR SHOTS (BOUND VIA TIMELINE MARKERS!)
+# 8. FOUR MULTI-CAMERA HOLLYWOOD DIRECTOR SHOTS (TIMELINE MARKER HARD CUTS)
 # ==============================================================================
 q1 = 1
-q2 = total_frames // 4 + 1          # e.g. frame 49 (2.0s)
-q3 = (total_frames * 2) // 4 + 1    # e.g. frame 97 (4.0s)
-q4 = (total_frames * 3) // 4 + 1    # e.g. frame 145 (6.0s)
+q2 = total_frames // 4 + 1
+q3 = (total_frames * 2) // 4 + 1
+q4 = (total_frames * 3) // 4 + 1
 
-def make_cinema_cam(name, lens, dof_target=None, fstop=2.8):
+def make_cinema_cam(name, lens, dof_target=None, fstop=3.2):
     cd = bpy.data.cameras.new(name)
     cd.lens = lens
+    cd.clip_end = 1500.0
     if dof_target:
         cd.dof.use_dof = True
         cd.dof.focus_object = dof_target
@@ -740,53 +1076,49 @@ def make_cinema_cam(name, lens, dof_target=None, fstop=2.8):
         tr.up_axis = "UP_Y"
     return co
 
-# SHOT 1 (Frames 1..q2-1): Low Street-Level Boulevard Action Tracking Shot (32mm)
+# SHOT 1: Low Street-Level Wet-Asphalt Boulevard Action Tracking (30mm)
 t1 = bpy.data.objects.new("Target_Shot1", None)
 col_world.objects.link(t1)
-t1.location = (0, -8.0, 2.2)
+t1.location = (0, -4.0, 2.4)
 t1.keyframe_insert(data_path="location", frame=q1)
-t1.location = (0, 8.0, 3.6)
+t1.location = (0, 12.0, 3.8)
 t1.keyframe_insert(data_path="location", frame=q2)
 
-cam1 = make_cinema_cam("CAM_01_BOULEVARD_ACTION", 30.0, dof_target=t1, fstop=3.2)
-cam1.location = (7.2, -32.0, 1.8)
+cam1 = make_cinema_cam("CAM_01_BOULEVARD_ACTION", 30.0, dof_target=t1, fstop=3.5)
+cam1.location = (6.6, -26.0, 1.65)
 cam1.keyframe_insert(data_path="location", frame=q1)
-cam1.location = (5.4, -14.0, 2.8)
+cam1.location = (4.8, -10.0, 2.5)
 cam1.keyframe_insert(data_path="location", frame=q2)
 
-# SHOT 2 (Frames q2..q3-1): Hero Medium-Close Shallow-DOF Orbit Around the 59-Material Animated Robot Mech!
+# SHOT 2: Shallow-DOF Hero Orbit Around the 59-Material Articulated Robot Mech (42mm)
 t2 = bpy.data.objects.new("Target_Shot2_Mech", None)
 t2.location = mech_focus_pos
 col_world.objects.link(t2)
 
-cam2 = make_cinema_cam("CAM_02_MECH_HERO", 42.0, dof_target=t2, fstop=4.5)
-cam2.location = (-4.6, PLAZA_Y - 7.8, 2.8)
+cam2 = make_cinema_cam("CAM_02_MECH_HERO", 42.0, dof_target=t2, fstop=4.0)
+cam2.location = (-4.8, PLAZA_Y - 7.8, 2.9)
 cam2.keyframe_insert(data_path="location", frame=q2)
-cam2.location = (4.2, PLAZA_Y - 7.4, 3.5)
+cam2.location = (4.4, PLAZA_Y - 7.4, 3.5)
 cam2.keyframe_insert(data_path="location", frame=q3)
 
-# SHOT 3 (Frames q3..q4-1): High-Speed Aerial Banking Spacecraft Chase Cam (26mm)
-cam3 = make_cinema_cam("CAM_03_SPEEDER_CHASE", 26.0, dof_target=hero_ship_pivot, fstop=4.0)
-if hero_ship_pivot:
-    cam3.location = (3.5, -12.0, 10.2)
-    cam3.keyframe_insert(data_path="location", frame=q3)
-    cam3.location = (-3.5, 26.0, 12.0)
-    cam3.keyframe_insert(data_path="location", frame=q4)
-else:
-    cam3.location = (0, -20, 12)
+# SHOT 3: Wingman Aerial Chase Cam behind Banking Sci-Fi Speeder (26mm)
+cam3 = make_cinema_cam("CAM_03_SPEEDER_CHASE", 26.0, dof_target=hero_ship_pivot, fstop=4.5)
+cam3.location = (3.8, -10.0, 10.6)
+cam3.keyframe_insert(data_path="location", frame=q3)
+cam3.location = (-3.6, 26.0, 12.4)
+cam3.keyframe_insert(data_path="location", frame=q4)
 
-# SHOT 4 (Frames q4..total_frames): Grand Golden-Hour Metropolis Crane Reveal + 3D Monument Title (24mm)
+# SHOT 4: Grand Golden-Hour Neo-Metropolis Crane Reveal + Orbital Spire + 3D Monument (24mm)
 t4 = bpy.data.objects.new("Target_Shot4_Finale", None)
+t4.location = (0, PLAZA_Y + 8.0, 10.5)
 col_world.objects.link(t4)
-t4.location = (0, PLAZA_Y + 4.0, 9.5)
 
 cam4 = make_cinema_cam("CAM_04_EPIC_FINALE", 24.0, dof_target=t4, fstop=5.6)
-cam4.location = (-10.0, -30.0, 9.5)
+cam4.location = (-9.5, -28.0, 9.8)
 cam4.keyframe_insert(data_path="location", frame=q4)
-cam4.location = (4.0, -36.0, 15.0)
+cam4.location = (3.5, -34.0, 15.2)
 cam4.keyframe_insert(data_path="location", frame=total_frames)
 
-# Bind all 4 cameras to Timeline Markers for automatic hard cuts during single animation render!
 scene.camera = cam1
 for f_mark, cam_obj, label in [
     (q1, cam1, "SHOT_01_BOULEVARD"),
@@ -797,22 +1129,23 @@ for f_mark, cam_obj, label in [
     m = scene.timeline_markers.new(name=label, frame=f_mark)
     m.camera = cam_obj
 
-# Save fully editable 4-Camera Blender 5.3 Director Project!
+# Save Editable Blender 5.3 Cycles RTX Project
 blend_path = os.path.join(OUT_DIR, "scene.blend")
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 
-# Render Hero Poster Frame from Shot 4 Grand Finale (shows entire Metropolis + Mech Plaza + Spacecraft + 3D Title!)
-hero_frame = min(total_frames, q4 + (total_frames - q4) // 2)
-scene.frame_set(hero_frame)
-hero_path = os.path.join(OUT_DIR, "hero_frame.png")
-scene.render.filepath = hero_path
-bpy.ops.render.render(write_still=True)
-
-# Also render Shot 2 Mech Hero Close-up still so README & user get BOTH stills immediately!
-mech_still_path = os.path.join(OUT_DIR, "shot2_mech_hero.png")
-scene.frame_set(q2 + (q3 - q2) // 2)
-scene.render.filepath = mech_still_path
-bpy.ops.render.render(write_still=True)
+# Render key stills from Shots 1, 2, 3, and 4 for rapid Art Director QA
+shot_stills = {}
+for s_name, f_idx, fname in [
+    ("shot1_boulevard", q1 + (q2 - q1) // 2, "shot1_boulevard.png"),
+    ("shot2_mech_hero", q2 + (q3 - q2) // 2, "shot2_mech_hero.png"),
+    ("shot3_speeder_chase", q3 + (q4 - q3) // 2, "shot3_speeder_chase.png"),
+    ("hero_frame", min(total_frames, q4 + (total_frames - q4) // 2), "hero_frame.png"),
+]:
+    scene.frame_set(f_idx)
+    out_p = os.path.join(OUT_DIR, fname)
+    scene.render.filepath = out_p
+    bpy.ops.render.render(write_still=True)
+    shot_stills[s_name] = out_p
 
 frames_dir = os.path.join(OUT_DIR, "frames")
 if not STILL_ONLY:
@@ -822,18 +1155,19 @@ if not STILL_ONLY:
 
 cut_times = [round((f - 1) / FPS, 3) for f in (q1, q2, q3, q4)]
 summary = {
-    "version": "4.0.0-apex-director",
+    "version": "5.0.0-titan-cycles-rtx",
     "blendPath": blend_path,
-    "heroFramePath": hero_path,
-    "mechHeroFramePath": mech_still_path,
+    "heroFramePath": shot_stills["hero_frame"],
+    "mechHeroFramePath": shot_stills["shot2_mech_hero"],
+    "shotStills": shot_stills,
     "framesDir": None if STILL_ONLY else frames_dir,
     "totalFrames": total_frames,
     "fps": FPS,
     "cutTimesSec": cut_times,
     "shots": 4,
     "resolution": f"{WIDTH}x{HEIGHT}",
-    "engine": scene.render.engine,
+    "engine": ACTIVE_ENGINE_LABEL,
 }
 with open(os.path.join(OUT_DIR, "blender_manifest.json"), "w", encoding="utf-8") as mf:
     json.dump(summary, mf, indent=2)
-print("HYPERFORGE_V4_APEX_OK:", json.dumps(summary))
+print("HYPERFORGE_V5_TITAN_RTX_OK:", json.dumps(summary))

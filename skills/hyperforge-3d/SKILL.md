@@ -1,15 +1,17 @@
 ---
 name: hyperforge-3d
 description: >-
-  Apex v4.0 Multi-Shot Blender 5.3 3D Director Engine, AI Agent Theatre, Deterministic 3D Storyboard
-  Compiler (Vox3D), CC0 3D .glb Asset Manager, and Verified Repo-to-Skill Compiler. Use this skill
-  when the user wants to turn any GitHub repo or codebase into a real 4-shot Golden-Hour 3D Metropolis
-  trailer (with real .glb skyscrapers, spinning-wheel vehicles, banking spacecraft, and a 59-material
-  skeletal-animated humanoid robot mech), visualize AI agent logs in 3D, compile a 3D storyboard,
-  pull CC0 .glb assets, or compile any GitHub repository into an audited SKILL.md package.
+  Titan v5.0 Hardware Path-Traced Cycles OptiX RTX + EEVEE Blender 5.3 Multi-Shot 3D Director Engine,
+  AI Agent Theatre, Deterministic 3D Storyboard Compiler (Vox3D), CC0 3D .glb Asset Manager, and
+  Verified Repo-to-Skill Compiler. Use this skill when the user wants to turn any GitHub repo or
+  codebase into a true raytraced 4-shot Golden-Hour 3D Neo-Metropolis film (with Curtain-Wall Glass
+  skyscrapers, infinite skyline & orbital spire, shimmering ocean bay, streetlamps, LED clearcoat cars
+  with spinning wheels, banking spacecraft, and a 59-material skeletal-animated humanoid robot mech),
+  visualize AI agent logs in 3D, compile a 3D storyboard, pull CC0 .glb assets, or compile any GitHub
+  repository into an audited SKILL.md package.
 ---
 
-# HyperForge 3D (v4.0 — Apex Multi-Shot Blender 5.3 Director Edition)
+# HyperForge 3D (v5.0 — Titan Cycles OptiX RTX Director Edition)
 
 **HyperForge 3D** combines five deterministic, zero-API-cost CLI engines into one unified agent skill:
 
@@ -24,10 +26,10 @@ description: >-
 
 ## Core Commands
 
-### 1. Render a 4-Shot Multi-Camera Blender 5.3 3D Movie (`git-cinema --blender`)
+### 1. Render a True Raytraced Cycles OptiX RTX 4-Shot 3D Movie (`git-cinema --blender`)
 ```bash
-node bin/hyperforge.mjs git-cinema --repo owner/repo --theme cyberpunk --blender --res 1280x720 --frames 144 --samples 20 --out dist/apex-cinema
-# 9:16 Vertical Reel: --res 1080x1920 | Fast Stills Only: --still-only
+node bin/hyperforge.mjs git-cinema --repo owner/repo --theme cyberpunk --blender --engine auto --res 1280x720 --frames 120 --samples 22 --out dist/titan-rtx
+# Force Cycles OptiX RTX: --engine cycles | Force EEVEE: --engine eevee | 9:16 Reel: --res 1080x1920
 ```
 Outputs:
 - `cinema.mp4` — 4-camera edited H.264 MP4 + `-14 LUFS` beat-synced sci-fi soundtrack

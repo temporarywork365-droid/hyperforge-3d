@@ -32,7 +32,8 @@ export async function renderWithBlender({
   resolution = '1280x720',
   fps = 24,
   frames = 144,
-  samples = 20,
+  samples = 24,
+  engine = 'auto',
   stillOnly = false
 }) {
   const blenderExe = detectBlenderExecutable();
@@ -48,7 +49,8 @@ export async function renderWithBlender({
     '--res', resolution,
     '--fps', String(fps),
     '--frames', String(frames),
-    '--samples', String(samples)
+    '--samples', String(samples),
+    '--engine', String(engine)
   ];
   if (stillOnly) args.push('--still-only');
 
