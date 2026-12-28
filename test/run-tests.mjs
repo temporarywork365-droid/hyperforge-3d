@@ -14,7 +14,7 @@ function runCli(args) {
   const out = execFileSync(process.execPath, [CLI, ...args], {
     cwd: ROOT,
     encoding: 'utf8',
-    maxBuffer: 20 * 1024 * 1024
+    maxBuffer: 25 * 1024 * 1024
   });
   return JSON.parse(out);
 }
@@ -36,12 +36,13 @@ function runTest(name, fn) {
   }
 }
 
-runTest('1. git-cinema (local codebase -> 3D City + scene.json + cinema.html)', () => {
+runTest('1. git-cinema (local codebase -> 3D City + scene.json + UnrealBloom cinema.html)', () => {
   const res = runCli(['git-cinema', '--input', '.', '--theme', 'cyberpunk', '--out', path.join(TEST_OUT, 'git-cinema-local')]);
   assert.equal(res.engine, 'git-cinema');
   assert.ok(fs.existsSync(res.sceneJsonPath), 'scene.json missing');
   assert.ok(fs.existsSync(res.htmlPath), 'cinema.html missing');
   const html = fs.readFileSync(res.htmlPath, 'utf8');
+  assert.ok(html.includes('UnrealBloomPass'), 'UnrealBloomPass missing');
   assert.ok(html.includes('window.__renderFrame'), 'deterministic render hook missing');
   assert.ok(res.stats.totalFiles >= 5, 'expected >= 5 files indexed');
 });
@@ -50,7 +51,7 @@ runTest('2. git-cinema (real GitHub snapshot temporarywork365-droid/veylopic-stu
   const res = runCli([
     'git-cinema',
     '--snapshot', path.join('examples', 'veylopic-snapshot.json'),
-    '--theme', 'matrix',
+    '--theme', 'sunset',
     '--out', path.join(TEST_OUT, 'git-cinema-github')
   ]);
   assert.equal(res.engine, 'git-cinema');
@@ -100,11 +101,22 @@ runTest('5. repo-to-skill (real GitHub snapshot -> verified SKILL.md + 100/100 a
   assert.equal(res.audit.score, 100, `expected 100/100 audit score, got ${res.audit.score}`);
 });
 
-runTest('6. hyperforge-3d own SKILL.md compliance validation', () => {
+runTest('6. assets catalog (19 real bundled CC0 & Khronos .glb 3D models verified)', () => {
+  const res = runCli(['assets']);
+  const cats = res.bundledAssets;
+  assert.ok(cats.buildings && cats.buildings.length >= 8, 'expected >= 8 real .glb buildings');
+  assert.ok(cats.vehicles && cats.vehicles.length >= 4, 'expected >= 4 real .glb vehicles');
+  assert.ok(cats.scifi && cats.scifi.length >= 4, 'expected >= 4 real .glb sci-fi models');
+  assert.ok(cats.characters && cats.characters.length >= 3, 'expected >= 3 rigged .glb characters');
+  const mech = cats.characters.find((c) => c.name === 'mech-brainstem.glb');
+  assert.ok(mech && mech.sizeBytes > 3000000, 'BrainStem 59-material rigged mech missing');
+});
+
+runTest('7. hyperforge-3d own SKILL.md compliance validation', () => {
   const skillPath = path.join(ROOT, 'skills', 'hyperforge-3d', 'SKILL.md');
   const md = fs.readFileSync(skillPath, 'utf8');
   assert.ok(/^---\r?\nname:\s+hyperforge-3d/m.test(md), 'valid frontmatter name missing');
-  assert.ok(md.includes('git-cinema') && md.includes('agent-theatre') && md.includes('vox3d') && md.includes('repo-to-skill'));
+  assert.ok(md.includes('git-cinema') && md.includes('agent-theatre') && md.includes('vox3d') && md.includes('repo-to-skill') && md.includes('assets'));
 });
 
 const passed = results.filter((r) => r.status === 'PASS').length;

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { buildSoundtrackExpr, runVideoQa } from './cinema-audio-qa.mjs';
 
 export function detectBlenderExecutable() {
   if (process.env.BLENDER_PATH && fs.existsSync(process.env.BLENDER_PATH)) {
@@ -19,18 +20,19 @@ export function detectBlenderExecutable() {
 }
 
 /**
- * Invokes real Blender 5.x in headless studio mode to generate:
- *  - Editable `scene.blend` (AgX color management, Fog Glow Bloom, Wet Reflections, DOF)
- *  - `hero_frame.png`
- *  - Real 3D rendered `cinema.mp4` with synthesized cyberpunk ambient soundscape
+ * Invokes Blender 5.x in v4.0 Apex Multi-Shot Director Mode:
+ *  - Physical Multi-Scattering Sky + Fast GI + Motion Blur + Real .glb 3D Assets
+ *  - 4 Multi-Camera Hollywood Cuts bound to Timeline Markers
+ *  - Beat-synced multi-layer sci-fi soundtrack normalized to -14 LUFS
+ *  - Automated 4x3 Contact Sheet + FFmpeg `blackdetect` Video QA!
  */
 export async function renderWithBlender({
   sceneJsonPath,
   outDir,
   resolution = '1280x720',
   fps = 24,
-  frames = 72,
-  samples = 16,
+  frames = 144,
+  samples = 20,
   stillOnly = false
 }) {
   const blenderExe = detectBlenderExecutable();
@@ -52,7 +54,7 @@ export async function renderWithBlender({
 
   execFileSync(blenderExe, args, {
     stdio: 'pipe',
-    maxBuffer: 50 * 1024 * 1024
+    maxBuffer: 80 * 1024 * 1024
   });
 
   const manifestPath = path.join(outDir, 'blender_manifest.json');
@@ -60,10 +62,10 @@ export async function renderWithBlender({
 
   if (!stillOnly && manifest.framesDir && fs.existsSync(manifest.framesDir)) {
     const outMp4 = path.join(outDir, 'cinema.mp4');
-    const durSec = (manifest.totalFrames / manifest.fps).toFixed(2);
+    const durSec = Number((manifest.totalFrames / manifest.fps).toFixed(2));
     const framePattern = path.join(manifest.framesDir, 'frame_%04d.png');
+    const synthExpr = buildSoundtrackExpr(durSec, manifest.cutTimesSec || [0, 1.5, 3.0, 4.5]);
 
-    // Encode Blender 3D frames + subtle deep cyberpunk synth ambience via FFmpeg
     execFileSync(
       'ffmpeg',
       [
@@ -71,9 +73,10 @@ export async function renderWithBlender({
         '-framerate', String(manifest.fps),
         '-i', framePattern,
         '-f', 'lavfi',
-        '-i', `aevalsrc=0.14*sin(2*PI*55*t)+0.08*sin(2*PI*110*t+0.5*sin(2*PI*0.4*t))+0.04*sin(2*PI*220*t):d=${durSec}`,
+        '-i', `aevalsrc='${synthExpr}':s=44100:d=${durSec}`,
+        '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
         '-c:v', 'libx264',
-        '-crf', '18',
+        '-crf', '17',
         '-preset', 'medium',
         '-pix_fmt', 'yuv420p',
         '-c:a', 'aac',
@@ -88,6 +91,7 @@ export async function renderWithBlender({
     const stat = fs.statSync(outMp4);
     manifest.mp4Path = outMp4;
     manifest.mp4SizeBytes = stat.size;
+    manifest.qa = runVideoQa({ mp4Path: outMp4, outDir, durationSec: durSec });
   }
 
   return manifest;

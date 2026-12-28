@@ -1,43 +1,66 @@
-# HyperForge 3D (v2.0 — Blender 5.3 Studio + UnrealBloom)
+# HyperForge 3D — v4.0 Apex Multi-Shot Director Edition
 
-![HyperForge 3D — Blender 5.3 EEVEE Render of Veylopic Studio](docs/hero-preview.png)
+![HyperForge 3D v4.0 — Golden-Hour 3D Metropolis & Holographic Monolith](docs/hero-preview.png)
 
-**Zero-API-Cost 4-in-1 Blender 5.3 3D Cinema, AI Agent Theatre, Deterministic 3D Storyboard Compiler (`vox3d`) & Verified Repo-to-Skill Engine.**
+> **Zero-API-Cost 5-in-1 Multi-Shot Blender 5.3 Hollywood Director Engine, AI Agent Theatre, Deterministic 3D Storyboard Compiler (`vox3d`), CC0/Khronos `.glb` 3D Asset Manager & Verified Repo-to-Skill Compiler.**
 
-No bloated web app. No SaaS paywall. No external `npm` dependencies required for the core CLI. Powered by **Blender 5.3 Headless Studio Rendering (AgX + EEVEE Raytraced Wet Reflections + Fog Glow Bloom + 3D Bezier Data Tubes + DOF)**, **Three.js UnrealBloom WebGL**, **FFmpeg H.264 + Ambient Synth Audio**, and a drop-in **AI Agent Skill (`SKILL.md`)**.
+![4-Shot Multi-Camera Director Contact Sheet](docs/qa-contact-sheet.png)
+
+![Shot 2 Close-Up — 59-Material Skeletal-Animated Humanoid Robot Mech](docs/mech-closeup.png)
 
 ---
 
-## What It Combines
+## Why HyperForge 3D v4.0 Is Different
 
-| Engine | Input | Output |
+Most "code-to-video" or AI 3D repos either charge expensive cloud API credits or render dark, static primitive boxes on a flat black void. **HyperForge 3D v4.0** runs **100% locally at ₹0 / \$0 API cost** on your own machine using **Blender 5.3 + Node.js 20+ + FFmpeg**:
+
+- **Physical Multi-Scattering Sky + Fast Global Illumination (EEVEE Next):** Rich Golden-Hour, Daylight Studio, Sunset, Matrix & Noir physical atmospheres—**0% crushed black (`blackdetect` verified)**.
+- **19 Bundled Real `.glb` 3D Models + 3,300-Asset On-Demand Catalog:**
+  - **8 Multi-Story 3D Architectural Skyscrapers & Commercial Buildings** (`skyscraper-a..e.glb`, `building-a..f.glb`)
+  - **59-Material Skeletal-Animated Humanoid Robot Mech** (`mech-brainstem.glb`) + **Animated Running Fox & Walker** (`fox-animated.glb`, `cesium-man.glb`)
+  - **4 Sculpted 3D Sports & Futuristic Vehicles** (`car-future.glb`, `car-sports.glb`, `car-police.glb`, `car-suv.glb`) with **4 individually spinning wheels** & clearcoat automotive paint
+  - **4 Sci-Fi Banking Spacecraft & Glass Hangars** (`speeder-a.glb`, `craft-racer.glb`, `craft-cargo.glb`, `hangar-roundglass.glb`) with glowing plasma thruster plumes
+- **4 Automatic Hollywood Camera Cuts (Timeline Markers) + Real 3D Shutter Motion Blur:**
+  1. **Shot 1 (`30mm` Low Boulevard Tracking):** Speeding clearcoat cars with spinning wheels & staggered rising 3D skyscrapers
+  2. **Shot 2 (`42mm f/4.5` Shallow-DOF Hero Orbit):** Articulated 59-material Humanoid Robot Mech in live skeletal motion on the glowing Command Plaza
+  3. **Shot 3 (`26mm` Aerial Chase Cam):** Banking 3D Sci-Fi Speeder blasting through the skyscraper canyon
+  4. **Shot 4 (`24mm` Grand Crane Finale):** Full Golden-Hour Metropolis reveal + extruded Gold & Obsidian-Cyan 3D Monument Title
+- **Beat-Synced `-14 LUFS` Multi-Layer Cinema Soundtrack + Automated Video QA:** Synthesizes sub-bass impact drops synced to every camera cut, normalizes audio via `loudnorm`, renders `qa_contact_sheet.png`, and verifies zero black frames.
+
+---
+
+## Five Unified Engines in One CLI
+
+| Command | Input | Output |
 | :--- | :--- | :--- |
-| **`git-cinema`** | Any local folder, `--repo owner/name`, or `--snapshot` | Real Blender 5.3 `scene.blend` + `hero_frame.png` + `cinema.mp4` + UnrealBloom `cinema.html` |
-| **`agent-theatre`** | AI Agent JSONL execution logs | 3D War-Room animation with moving actors, tool stations & glowing data pulses |
-| **`vox3d`** | Declarative 3D Storyboard JSON (procedural towers OR native `.glb` models) | Deterministic Blender 5.3 + Three.js 3D animation + `cinema.mp4` |
-| **`repo-to-skill`** | Any local folder or `--repo owner/name` | Audited `SKILL.md` + `references/repo-map.md` + 100-point `audit-report.json` |
+| **`git-cinema`** | Local folder, `--repo owner/name`, or `--snapshot` | 4-Shot Blender 5.3 `cinema.mp4` + `qa_contact_sheet.png` + `scene.blend` + UnrealBloom `cinema.html` |
+| **`agent-theatre`** | AI Agent JSONL execution trace | 3D War-Room animation with moving actors, tool stations & data arcs |
+| **`vox3d`** | Declarative 3D Storyboard JSON | Deterministic Blender 5.3 + Three.js UnrealBloom 3D scene |
+| **`assets`** | Category & `.glb` model name | Lists 19 bundled `.glb` assets or pulls new CC0 models from `Touhid-HZ/shooter-asset-library` |
+| **`repo-to-skill`** | Local folder or `--repo owner/name` | Verified `SKILL.md` + `references/repo-map.md` + 100-point `audit-report.json` |
 
 ---
 
 ## Quick Start
 
 ```bash
-# 1. Render a REAL Blender 5.3 3D Cyberpunk Metropolis + MP4 (with synth audio) for any repo
-node bin/hyperforge.mjs git-cinema --repo temporarywork365-droid/veylopic-studio --theme cyberpunk --blender --res 1280x720 --frames 72 --out dist/veylopic-cinema
+# 1. Render a full 4-Shot Multi-Camera Blender 5.3 Hollywood Trailer + QA Contact Sheet
+node bin/hyperforge.mjs git-cinema --repo temporarywork365-droid/veylopic-studio --theme cyberpunk --blender --res 1280x720 --frames 144 --samples 20 --out dist/apex-cinema
 
-# 2. Render a 9:16 Vertical Instagram / YouTube Reel directly from Blender 5.3
-node bin/hyperforge.mjs git-cinema --input . --theme sunset --blender --res 1080x1920 --frames 120 --out dist/reel
+# 2. Render a 9:16 Vertical Instagram / YouTube Reel (1080x1920)
+node bin/hyperforge.mjs git-cinema --input . --theme sunset --blender --res 1080x1920 --frames 144 --out dist/apex-reel
 
-# 3. Visualize AI Agent execution logs as a 3D War-Room animation
-node bin/hyperforge.mjs agent-theatre --input examples/sample-agent-trace.jsonl --theme cyberpunk --blender --out dist/theatre
+# 3. Inspect bundled 3D .glb assets or pull new CC0 3D models on demand
+node bin/hyperforge.mjs assets
+node bin/hyperforge.mjs assets --category vehicles --file k-car-ambulance.glb
 
-# 4. Compile a declarative 3D storyboard into a deterministic 3D world
-node bin/hyperforge.mjs vox3d --input examples/cyberpunk-city.storyboard.json --theme sunset --blender --out dist/vox3d
+# 4. Visualize AI Agent execution logs in 3D
+node bin/hyperforge.mjs agent-theatre --input examples/sample-agent-trace.jsonl --blender --out dist/theatre
 
-# 5. Compile any GitHub repo into an audited AI Agent Skill (SKILL.md)
+# 5. Compile any GitHub repository into a 100/100 audited AI Agent Skill
 node bin/hyperforge.mjs repo-to-skill --repo temporarywork365-droid/veylopic-studio --out dist/skills
 
-# 6. Run the full end-to-end automated test suite
+# 6. Run the full 7-suite end-to-end automated test runner
 npm test
 ```
 
@@ -46,6 +69,10 @@ Copy `skills/hyperforge-3d/` into your agent's skill directory:
 - **Antigravity:** `~/.gemini/config/skills/hyperforge-3d/`
 - **Claude Code:** `.claude/skills/hyperforge-3d/`
 - **Cursor:** `.cursor/skills/hyperforge-3d/`
+
+## Credits & CC0 / Sample 3D Asset Attribution
+- Architectural buildings, vehicles & spacecraft: CC0 1.0 Universal (Kenney.nl via `Touhid-HZ/shooter-asset-library`).
+- Rigged skeletal test characters (`BrainStem`, `Fox`, `CesiumMan`): `KhronosGroup/glTF-Sample-Assets`.
 
 ## License
 MIT

@@ -7,6 +7,7 @@ import { runVox3D } from '../src/engines/vox3d.mjs';
 import { runRepoToSkill } from '../src/engines/repo-to-skill.mjs';
 import { renderPreviewVideo } from '../src/render/ffmpeg-preview.mjs';
 import { renderWithBlender } from '../src/render/blender-renderer.mjs';
+import { listBundledAssets, pullRemoteAsset } from '../src/engines/assets-catalog.mjs';
 
 const HELP = `
 HyperForge 3D v1.0.0 — Zero-API-Cost 3D Cinema, Agent Theatre & Skill Compiler
@@ -19,7 +20,8 @@ Commands:
   agent-theatre  Turn AI agent JSONL execution logs into a 3D War-Room animation
   vox3d          Compile a declarative 3D storyboard JSON into a deterministic 3D scene
   repo-to-skill  Compile any local or GitHub repo into a verified SKILL.md + audit score
-  render-blender Render REAL studio 3D scene (.blend + hero_frame.png + cinema.mp4) via Blender 5.x
+  assets         List bundled CC0/Khronos 3D .glb assets or pull new models from catalog
+  render-blender Render REAL 4-Shot Studio 3D Trailer (.blend + cinema.mp4 + QA sheet) via Blender 5.x
   render-mp4     Render a quick telemetry MP4 preview via FFmpeg from a compiled scene
 
 Common Options:
@@ -60,8 +62,10 @@ async function main() {
       'still-only': { type: 'boolean', default: false },
       res: { type: 'string', default: '1280x720' },
       fps: { type: 'string', default: '24' },
-      frames: { type: 'string', default: '72' },
-      samples: { type: 'string', default: '16' },
+      frames: { type: 'string', default: '144' },
+      samples: { type: 'string', default: '20' },
+      category: { type: 'string', default: 'vehicles' },
+      file: { type: 'string' },
       mp4: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false }
     },
@@ -111,6 +115,11 @@ async function main() {
         snapshot: values.snapshot,
         outDir
       });
+      break;
+    case 'assets':
+      result = values.file
+        ? pullRemoteAsset({ category: values.category, file: values.file })
+        : { bundledAssets: listBundledAssets() };
       break;
     case 'render-blender':
       if (!values.input) {
