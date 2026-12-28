@@ -26,12 +26,12 @@ description: >-
 
 Locate the CLI at `bin/hyperforge.mjs` inside the HyperForge 3D installation (default: `C:\Users\Asus\.gemini\antigravity\scratch\hyperforge-3d\bin\hyperforge.mjs`).
 
-### 1. Codebase → 3D Sci-Fi City (`git-cinema`)
+### 1. Codebase → Real Blender 5.3 3D Cinema (`git-cinema --blender`)
 ```bash
-node bin/hyperforge.mjs git-cinema --repo owner/repo --theme cyberpunk --duration 14 --mp4 --out dist/cinema
-# Or local folder:
-node bin/hyperforge.mjs git-cinema --input . --theme matrix --out dist/local-cinema
+node bin/hyperforge.mjs git-cinema --repo owner/repo --theme cyberpunk --blender --res 1280x720 --frames 72 --out dist/cinema
+# For 9:16 Reels: --res 1080x1920 | For fast hero still: --still-only
 ```
+Outputs: editable `scene.blend` (AgX + Fog Glow Bloom + Wet Reflections + Beveled Procedural Skyscrapers + 3D Bezier Energy Tubes + DOF), `hero_frame.png`, `cinema.mp4` (with synthesized ambient audio), and UnrealBloom WebGL `cinema.html`.
 
 ### 2. AI Agent Logs → 3D War-Room (`agent-theatre`)
 ```bash

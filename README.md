@@ -1,8 +1,10 @@
-# HyperForge 3D
+# HyperForge 3D (v2.0 — Blender 5.3 Studio + UnrealBloom)
 
-**Zero-API-Cost 4-in-1 3D Cinema, AI Agent Theatre, Deterministic 3D Storyboard Compiler (`vox3d`) & Verified Repo-to-Skill Engine.**
+![HyperForge 3D — Blender 5.3 EEVEE Render of Veylopic Studio](docs/hero-preview.png)
 
-No bloated web app. No SaaS paywall. No external `npm` dependencies required for the core CLI. Just pure Node.js 20+, Three.js deterministic WebGL output, FFmpeg MP4 export, and a drop-in **AI Agent Skill (`SKILL.md`)** for Antigravity, Claude Code, Cursor, and Codex.
+**Zero-API-Cost 4-in-1 Blender 5.3 3D Cinema, AI Agent Theatre, Deterministic 3D Storyboard Compiler (`vox3d`) & Verified Repo-to-Skill Engine.**
+
+No bloated web app. No SaaS paywall. No external `npm` dependencies required for the core CLI. Powered by **Blender 5.3 Headless Studio Rendering (AgX + EEVEE Raytraced Wet Reflections + Fog Glow Bloom + 3D Bezier Data Tubes + DOF)**, **Three.js UnrealBloom WebGL**, **FFmpeg H.264 + Ambient Synth Audio**, and a drop-in **AI Agent Skill (`SKILL.md`)**.
 
 ---
 
@@ -10,9 +12,9 @@ No bloated web app. No SaaS paywall. No external `npm` dependencies required for
 
 | Engine | Input | Output |
 | :--- | :--- | :--- |
-| **`git-cinema`** | Any local folder or `--repo owner/name` | 3D Sci-Fi City fly-through (`scene.json` + Three.js `cinema.html` + optional `preview.mp4`) |
+| **`git-cinema`** | Any local folder, `--repo owner/name`, or `--snapshot` | Real Blender 5.3 `scene.blend` + `hero_frame.png` + `cinema.mp4` + UnrealBloom `cinema.html` |
 | **`agent-theatre`** | AI Agent JSONL execution logs | 3D War-Room animation with moving actors, tool stations & glowing data pulses |
-| **`vox3d`** | Declarative 3D Storyboard JSON (supports procedural geometry + CC0 `.glb` models) | Deterministic Three.js 3D animation + `window.__renderFrame(t)` capture hook |
+| **`vox3d`** | Declarative 3D Storyboard JSON (procedural towers OR native `.glb` models) | Deterministic Blender 5.3 + Three.js 3D animation + `cinema.mp4` |
 | **`repo-to-skill`** | Any local folder or `--repo owner/name` | Audited `SKILL.md` + `references/repo-map.md` + 100-point `audit-report.json` |
 
 ---
@@ -20,19 +22,22 @@ No bloated web app. No SaaS paywall. No external `npm` dependencies required for
 ## Quick Start
 
 ```bash
-# 1. Compile any GitHub repository into a 3D Sci-Fi City fly-through + MP4
-node bin/hyperforge.mjs git-cinema --repo temporarywork365-droid/veylopic-studio --theme cyberpunk --mp4 --out dist/veylopic-cinema
+# 1. Render a REAL Blender 5.3 3D Cyberpunk Metropolis + MP4 (with synth audio) for any repo
+node bin/hyperforge.mjs git-cinema --repo temporarywork365-droid/veylopic-studio --theme cyberpunk --blender --res 1280x720 --frames 72 --out dist/veylopic-cinema
 
-# 2. Visualize AI Agent execution logs as a 3D War-Room animation
-node bin/hyperforge.mjs agent-theatre --input examples/sample-agent-trace.jsonl --theme cyberpunk --mp4 --out dist/theatre
+# 2. Render a 9:16 Vertical Instagram / YouTube Reel directly from Blender 5.3
+node bin/hyperforge.mjs git-cinema --input . --theme sunset --blender --res 1080x1920 --frames 120 --out dist/reel
 
-# 3. Compile a declarative 3D storyboard into a deterministic 3D world
-node bin/hyperforge.mjs vox3d --input examples/cyberpunk-city.storyboard.json --theme sunset --out dist/vox3d
+# 3. Visualize AI Agent execution logs as a 3D War-Room animation
+node bin/hyperforge.mjs agent-theatre --input examples/sample-agent-trace.jsonl --theme cyberpunk --blender --out dist/theatre
 
-# 4. Compile any GitHub repo into an audited AI Agent Skill (SKILL.md)
+# 4. Compile a declarative 3D storyboard into a deterministic 3D world
+node bin/hyperforge.mjs vox3d --input examples/cyberpunk-city.storyboard.json --theme sunset --blender --out dist/vox3d
+
+# 5. Compile any GitHub repo into an audited AI Agent Skill (SKILL.md)
 node bin/hyperforge.mjs repo-to-skill --repo temporarywork365-droid/veylopic-studio --out dist/skills
 
-# 5. Run the full end-to-end automated test suite
+# 6. Run the full end-to-end automated test suite
 npm test
 ```
 

@@ -6,6 +6,7 @@ import { runAgentTheatre } from '../src/engines/agent-theatre.mjs';
 import { runVox3D } from '../src/engines/vox3d.mjs';
 import { runRepoToSkill } from '../src/engines/repo-to-skill.mjs';
 import { renderPreviewVideo } from '../src/render/ffmpeg-preview.mjs';
+import { renderWithBlender } from '../src/render/blender-renderer.mjs';
 
 const HELP = `
 HyperForge 3D v1.0.0 — Zero-API-Cost 3D Cinema, Agent Theatre & Skill Compiler
@@ -18,15 +19,23 @@ Commands:
   agent-theatre  Turn AI agent JSONL execution logs into a 3D War-Room animation
   vox3d          Compile a declarative 3D storyboard JSON into a deterministic 3D scene
   repo-to-skill  Compile any local or GitHub repo into a verified SKILL.md + audit score
-  render-mp4     Render a deterministic MP4 showcase reel via FFmpeg from a compiled scene
+  render-blender Render REAL studio 3D scene (.blend + hero_frame.png + cinema.mp4) via Blender 5.x
+  render-mp4     Render a quick telemetry MP4 preview via FFmpeg from a compiled scene
 
 Common Options:
   --input <path>     Local path, file, or directory
   --repo <owner/re>  GitHub repository (uses authenticated gh CLI)
+  --snapshot <json>  Pre-fetched GitHub snapshot JSON file
   --out <dir>        Output directory (default: ./dist/<command>)
   --theme <name>     Visual theme: cyberpunk | studio | noir | matrix | sunset
   --duration <sec>   Animation duration in seconds (default: 12)
-  --mp4              Also render an MP4 preview video using local FFmpeg
+  --blender          Render real 3D cinema (.blend + hero_frame.png + cinema.mp4) using Blender 5.x
+  --still-only       With --blender, render scene.blend + hero_frame.png only (fast preview)
+  --res <WxH>        Render resolution (e.g. 1920x1080, 1280x720, 1080x1920 for 9:16 Reels)
+  --fps <n>          Blender render frame rate (default: 24)
+  --frames <n>       Total frames to render in Blender (default: 72)
+  --samples <n>      Blender EEVEE samples (default: 16)
+  --mp4              Also render an FFmpeg telemetry preview video
   --help             Show this help message
 `;
 
@@ -47,6 +56,12 @@ async function main() {
       out: { type: 'string' },
       theme: { type: 'string', default: 'cyberpunk' },
       duration: { type: 'string', default: '12' },
+      blender: { type: 'boolean', default: false },
+      'still-only': { type: 'boolean', default: false },
+      res: { type: 'string', default: '1280x720' },
+      fps: { type: 'string', default: '24' },
+      frames: { type: 'string', default: '72' },
+      samples: { type: 'string', default: '16' },
       mp4: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false }
     },
@@ -97,6 +112,20 @@ async function main() {
         outDir
       });
       break;
+    case 'render-blender':
+      if (!values.input) {
+        throw new Error('render-blender requires --input <path-to-scene.json>');
+      }
+      result = await renderWithBlender({
+        sceneJsonPath: path.resolve(values.input),
+        outDir,
+        resolution: values.res,
+        fps: Number(values.fps) || 24,
+        frames: Number(values.frames) || 72,
+        samples: Number(values.samples) || 16,
+        stillOnly: Boolean(values['still-only'])
+      });
+      break;
     case 'render-mp4':
       if (!values.input) {
         throw new Error('render-mp4 requires --input <path-to-scene.json>');
@@ -111,6 +140,18 @@ async function main() {
       console.error(`Unknown command: ${command}\n`);
       console.log(HELP.trim());
       process.exit(1);
+  }
+
+  if (values.blender && result?.sceneJsonPath) {
+    result.blender = await renderWithBlender({
+      sceneJsonPath: result.sceneJsonPath,
+      outDir,
+      resolution: values.res,
+      fps: Number(values.fps) || 24,
+      frames: Number(values.frames) || 72,
+      samples: Number(values.samples) || 16,
+      stillOnly: Boolean(values['still-only'])
+    });
   }
 
   if (values.mp4 && result?.sceneJsonPath) {
